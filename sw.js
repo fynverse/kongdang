@@ -1,5 +1,5 @@
 // 空檔錄：外殼先用快取、背景更新；稿件（q.bin）先抓網路，沒網路才用上次的
-const C = 'kd-v1';
+const C = 'kd-v2';
 const SHELL = ['./', 'index.html', 'icon-180.png', 'nosleep.mp4'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

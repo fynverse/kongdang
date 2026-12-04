@@ -152,6 +152,7 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
     <div class="set">捲動速度<div class="stepper"><button id="spDown">−</button><b id="spVal">1.0x</b><button id="spUp">＋</button></div></div>
     <div class="set"><div>開錄前倒數 3 秒</div><div class="seg" id="segCount"><button data-v="1">開</button><button data-v="0">關</button></div></div>
     <div class="set"><div>鏡頭<small id="camInfo"></small></div><div class="seg" id="segCam"><button data-v="user">前鏡頭</button><button data-v="environment">後鏡頭</button></div></div>
+    <div class="set"><div>收音<small id="micInfo"></small></div><div class="seg" id="segNr"><button data-v="0">原音</button><button data-v="1">降噪</button></div></div>
     <button class="act" id="aReload">重新抓稿<small>稿件每天早上自動更新</small></button>
     <button class="act" id="aCopy">複製錄影紀錄<small>錄了哪些、跳過哪些，可以貼給 Claude</small></button>
   </div>
@@ -171,12 +172,12 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LSK = 'kd.v1';
 function safeParse(t){ try { return JSON.parse(t) || {}; } catch (e) { return {}; } }
-const S = Object.assign({done:{}, skip:{}, takes:{}, cur:null, fs:28, speed:1, count:1, facing:'user', filter:'all', free:0}, safeParse(localStorage.getItem(LSK)));
+const S = Object.assign({done:{}, skip:{}, takes:{}, cur:null, fs:28, speed:1, count:1, facing:'user', filter:'all', free:0, nr:0}, safeParse(localStorage.getItem(LSK)));
 const save = () => { try { localStorage.setItem(LSK, JSON.stringify(S)); } catch (e) {} };
 const hp = new URLSearchParams(location.hash.slice(1));
 const DEMO = hp.get('demo') === '1';
 let DATA = null, lastLoad = 0, state = 'idle', mode = 'script', promptIdx = Math.floor(Math.random() * 50);
-let stream = null, rec = null, chunks = [], blob = null, saved = false, recT0 = 0, recDur = 0, timerI = 0, camInfo = '';
+let stream = null, rec = null, chunks = [], blob = null, saved = false, recT0 = 0, recDur = 0, timerI = 0, camInfo = '', micInfo = '', micWarned = false;
 
 /* ---------- key + data ---------- */
 function getKey(){ const k = hp.get('k') || localStorage.getItem('kd.k'); if (k) { try { localStorage.setItem('kd.k', k); } catch (e) {} } return k; }
@@ -303,6 +304,8 @@ function applyPrefs(){
   $$('#segCount button').forEach(b => b.classList.toggle('on', +b.dataset.v === +S.count));
   $$('#segCam button').forEach(b => b.classList.toggle('on', b.dataset.v === S.facing));
   $('#camInfo').textContent = camInfo ? '畫質 ' + camInfo : '';
+  $$('#segNr button').forEach(b => b.classList.toggle('on', +b.dataset.v === +S.nr));
+  $('#micInfo').textContent = (micInfo ? '麥克風：' + micInfo + '｜' : '') + (+S.nr ? '降噪會讓人聲變悶，風大才開' : '原音最清楚，建議一直用這個');
 }
 function setSpeed(v){ S.speed = Math.round(Math.min(2, Math.max(.5, v)) * 10) / 10; save(); applyPrefs(); if (running) calcSpeed(); toast('速度 ' + S.speed.toFixed(1) + 'x'); }
 function setFs(v){ const ratio = sc.scrollHeight ? sc.scrollTop / sc.scrollHeight : 0; S.fs = Math.min(44, Math.max(20, v)); save(); applyPrefs(); sc.scrollTop = ratio * sc.scrollHeight; pos = sc.scrollTop; if (running) calcSpeed(); }
@@ -322,7 +325,9 @@ async function startCam(){
   else {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return noCam('這個瀏覽器開不了鏡頭', '請用 iPhone 的 Safari 打開');
     const v = {facingMode:S.facing, width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30}};
-    try { stream = await navigator.mediaDevices.getUserMedia({video:v, audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
+    // 原音：關掉通話用的回音消除、降噪、自動音量（iPhone 開了這些會切成講電話模式，聲音變悶變小）
+    const a = +S.nr ? {echoCancellation:true, noiseSuppression:true, autoGainControl:true} : {echoCancellation:false, noiseSuppression:false, autoGainControl:false, sampleRate:{ideal:48000}};
+    try { stream = await navigator.mediaDevices.getUserMedia({video:v, audio:a}); }
     catch (e) {
       if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) return noCam('還沒拿到相機和麥克風的權限', '按下面的按鈕再試一次，跳出詢問時選「允許」。如果沒有跳出來：iPhone 設定 › Safari › 相機、麥克風，改成「允許」');
       try { stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing}, audio:true}); }
@@ -332,7 +337,10 @@ async function startCam(){
   const cam = $('#cam'); cam.srcObject = stream; cam.classList.toggle('mirror', S.facing === 'user' && !DEMO);
   try { await cam.play(); } catch (e) {}
   const vt = stream.getVideoTracks()[0]; const st = vt && vt.getSettings ? vt.getSettings() : {};
-  camInfo = st.width ? `${st.width}×${st.height}` : ''; applyPrefs();
+  camInfo = st.width ? `${st.width}×${st.height}` : '';
+  const at = stream.getAudioTracks()[0]; micInfo = at && at.label ? at.label : '';
+  if (!micWarned && /airpods|bluetooth|beats|headset|hands-?free|耳機|藍牙/i.test(micInfo)) { micWarned = true; toast('現在用耳機的麥克風收音，拿掉耳機會清楚很多'); }
+  applyPrefs();
   wake(true);
 }
 function noCam(t, p){ $('#ncTitle').textContent = t; $('#ncText').textContent = p; $('#nocam').classList.remove('hide'); }
@@ -369,7 +377,7 @@ function startRec(){
   const mime = pickMime();
   if (mime === null) { state = 'idle'; return toast('這個瀏覽器不能錄影，請用 Safari'); }
   chunks = [];
-  const opts = {videoBitsPerSecond:10000000, audioBitsPerSecond:128000}; if (mime) opts.mimeType = mime;
+  const opts = {videoBitsPerSecond:10000000, audioBitsPerSecond:192000}; if (mime) opts.mimeType = mime;
   try { rec = new MediaRecorder(stream, opts); } catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { state = 'idle'; return toast('錄影開不起來'); } }
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   rec.onstop = onRecStop;
@@ -502,6 +510,7 @@ $('#fsDown').onclick = () => setFs(S.fs - 2);
 $('#fsUp').onclick = () => setFs(S.fs + 2);
 $$('#segCount button').forEach(b => b.onclick = () => { S.count = +b.dataset.v; save(); applyPrefs(); });
 $$('#segCam button').forEach(b => b.onclick = () => { if (S.facing === b.dataset.v) return; S.facing = b.dataset.v; save(); applyPrefs(); startCam(); });
+$$('#segNr button').forEach(b => b.onclick = () => { if (+S.nr === +b.dataset.v) return; S.nr = +b.dataset.v; save(); applyPrefs(); startCam(); });
 $('#aReload').onclick = () => { closeSheets(); load().then(() => toast('稿件已更新')); };
 $('#aCopy').onclick = copyLog;
 $('#ncBtn').onclick = () => startCam();
@@ -515,7 +524,11 @@ document.addEventListener('visibilitychange', () => {
 
 applyPrefs(); paintPause();
 if (getKey()) { load(); startCam(); } else lock('這是私人頁面', '請從 Claude 給你的連結打開');
-if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && state === 'idle' && !blob) location.reload(); });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 })();
 </script>
 </body>
