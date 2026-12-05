@@ -557,6 +557,7 @@ async function startCam(){
   if (DEMO) {
     stream = demoStream();
     if (DEMO_SRC) { cam.srcObject = null; cam.src = DEMO_SRC; cam.loop = true; cam.muted = true; }
+    else { cam.removeAttribute('src'); cam.srcObject = stream; }
   } else {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return noCam('這個瀏覽器開不了鏡頭', '請用 iPhone 的 Safari 打開');
     const v = {facingMode:S.facing, width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30}};
@@ -573,7 +574,7 @@ async function startCam(){
     cam.removeAttribute('src'); cam.srcObject = stream;
   }
   cam.classList.toggle('mirror', S.facing === 'user' && !DEMO);
-  try { await cam.play(); } catch (e) {}
+  try { await Promise.race([cam.play(), sleep(3000)]); } catch (e) {}
   if (gen !== camGen) return;
   const vt = stream.getVideoTracks()[0]; const st = vt && vt.getSettings ? vt.getSettings() : {};
   camInfo = st.width ? `${st.width}×${st.height}` : (cam.videoWidth ? `${cam.videoWidth}×${cam.videoHeight}` : '');
