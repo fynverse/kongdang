@@ -20,7 +20,8 @@ body{position:fixed;inset:0}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 .hide{display:none!important}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0c0a07}
-#cam.mirror{transform:scaleX(-1)}
+#cam.mirror,#fxc.mirror{transform:scaleX(-1)}
+#fxc{position:absolute;left:0;top:0;background:#0c0a07}
 #prompter{position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(to bottom,rgba(20,17,12,.86) 0%,rgba(20,17,12,.74) 64%,rgba(20,17,12,0) 100%)}
 #scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(var(--st) + 50px) 22px 0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--st) + 34px),#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--st) + 34px),#000 80%,transparent 100%);scrollbar-width:none}
 #scroll::-webkit-scrollbar{display:none}
@@ -36,8 +37,23 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .cue.end{margin-top:1.1em}
 .padb{height:46vh}
 #gear{position:absolute;top:calc(var(--st) + 8px);right:12px;width:38px;height:38px;border-radius:50%;background:var(--glass);border:1px solid var(--line);font-size:18px;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:5}
+#mic{position:absolute;top:calc(var(--st) + 8px);left:12px;height:38px;padding:0 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;z-index:5}
+#mic .bars{display:flex;align-items:flex-end;gap:2px;height:14px}
+#mic .bars i{display:block;width:3px;border-radius:2px;background:rgba(251,246,236,.3)}
+#mic .bars i:nth-child(1){height:5px}#mic .bars i:nth-child(2){height:8px}#mic .bars i:nth-child(3){height:11px}#mic .bars i:nth-child(4){height:14px}
+#mic .bars i.on{background:var(--cream)}
+#mic.talk .bars i.on{background:#9fdcae}
 #tune{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 116px);display:flex;justify-content:center;gap:8px;z-index:5}
 .mini{height:36px;min-width:38px;padding:0 13px;border-radius:999px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#tSun.set1{background:rgba(217,183,121,.32);border-color:rgba(217,183,121,.6)}
+#evp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 206px);width:min(88vw,340px);height:50px;padding:0 10px 0 16px;border-radius:999px;background:rgba(20,17,12,.72);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;z-index:7}
+#evp b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+#evp .z{height:32px;padding:0 10px;border-radius:999px;background:rgba(251,246,236,.12);font-size:12.5px}
+#evr{-webkit-appearance:none;appearance:none;flex:1;height:34px;background:transparent;margin:0}
+#evr::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,rgba(251,246,236,.25),rgba(251,246,236,.75))}
+#evr::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:var(--cream);margin-top:-11px;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+#evr::-moz-range-track{height:4px;border-radius:2px;background:rgba(251,246,236,.5)}
+#evr::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--cream)}
 #bar{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 20px);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:5}
 .pill{min-width:96px;height:46px;padding:0 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
 #rec{width:80px;height:80px;border-radius:50%;border:4px solid rgba(251,246,236,.94);display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.18)}
@@ -54,13 +70,14 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
 .panel{padding:14px 18px calc(var(--sb) + 14px);background:var(--ink);border-top:1px solid rgba(255,255,255,.08)}
 .rvt{font-size:16px;font-weight:800}
 .rvi{font-size:12.5px;color:rgba(251,246,236,.6);margin-top:3px}
+.rvw{font-size:13px;color:#f3c4a8;margin-top:6px;line-height:1.5}
 .btn{width:100%;height:52px;border-radius:14px;font-size:17px;font-weight:800;margin-top:10px;display:flex;align-items:center;justify-content:center}
 .btn.primary{background:var(--brick);color:#fff}
 .btn.ghost{background:rgba(251,246,236,.1)}
 .note{font-size:12.5px;color:rgba(251,246,236,.58);margin-top:10px;line-height:1.55;text-align:center}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:19}
 .scrim.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:84%;background:#1c1813;border-radius:20px 20px 0 0;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;transform:translateY(105%);visibility:hidden;transition:transform .26s ease,visibility 0s linear .26s;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:86%;background:#1c1813;border-radius:20px 20px 0 0;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;transform:translateY(105%);visibility:hidden;transition:transform .26s ease,visibility 0s linear .26s;z-index:20}
 .sheet.open{transform:none;visibility:visible;transition:transform .26s ease}
 .sh-head{padding:16px 18px 10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .sh-title{font-size:18px;font-weight:800}
@@ -81,12 +98,14 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
 .sec{font-size:12px;letter-spacing:.06em;color:rgba(251,246,236,.45);padding:18px 8px 4px}
 .empty{padding:22px 8px;font-size:14px;color:rgba(251,246,236,.65);line-height:1.6}
 .set{display:flex;align-items:center;justify-content:space-between;padding:14px 8px;border-bottom:1px solid rgba(255,255,255,.06);font-size:16px;gap:12px}
+.set.top{border-bottom:0;padding-bottom:6px}
 .set small{display:block;font-size:12px;color:rgba(251,246,236,.5);margin-top:2px}
+.tipline{font-size:12px;color:rgba(251,246,236,.55);line-height:1.6;padding:0 8px 13px;border-bottom:1px solid rgba(255,255,255,.06)}
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper button{width:42px;height:38px;border-radius:10px;background:rgba(251,246,236,.1);font-size:18px;font-weight:800}
 .stepper b{min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
 .seg{display:flex;background:rgba(251,246,236,.08);border-radius:10px;padding:3px;flex:none}
-.seg button{padding:8px 13px;border-radius:8px;font-size:14px}
+.seg button{padding:8px 12px;border-radius:8px;font-size:14px;white-space:nowrap}
 .seg button.on{background:var(--cream);color:var(--ink);font-weight:800}
 .act{width:100%;text-align:left;padding:15px 8px;border-bottom:1px solid rgba(255,255,255,.06);font-size:16px}
 .act small{display:block;font-size:12px;color:rgba(251,246,236,.5);margin-top:2px}
@@ -102,14 +121,18 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
 </head>
 <body>
 <video id="cam" autoplay playsinline muted></video>
+<canvas id="fxc" class="hide"></canvas>
 <div id="prompter"><div id="scroll"><div id="meta"></div><div id="text"></div><div class="padb"></div></div></div>
+<button id="mic" aria-label="收音"><span class="bars"><i></i><i></i><i></i><i></i></span><span id="micName">收音</span></button>
 <button id="gear" aria-label="設定">⚙︎</button>
 <div id="tune">
   <button class="mini" id="tPause" aria-label="暫停或繼續捲動">⏸</button>
   <button class="mini" id="tSlow" aria-label="慢一點">慢</button>
   <button class="mini" id="tSpeed" aria-label="目前速度">1.0x</button>
   <button class="mini" id="tFast" aria-label="快一點">快</button>
+  <button class="mini" id="tSun" aria-label="調亮度">☀︎</button>
 </div>
+<div id="evp" class="hide"><span>暗</span><input id="evr" type="range" min="-1.5" max="1.5" step="0.1" value="0" aria-label="亮度"><span>亮</span><b id="evv">0</b><button class="z" id="evz">歸零</button></div>
 <div id="timer" class="hide">● 0:00</div>
 <div id="count" class="hide"></div>
 <div id="nocam" class="hide"><b id="ncTitle"></b><span id="ncText"></span><br><button id="ncBtn">開啟鏡頭</button></div>
@@ -124,6 +147,7 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
   <div class="panel">
     <div class="rvt" id="rvTitle"></div>
     <div class="rvi" id="rvInfo"></div>
+    <div class="rvw hide" id="rvWarn"></div>
     <button class="btn primary" id="bSave">存到相簿</button>
     <button class="btn primary hide" id="bNext">錄好了，下一支 ›</button>
     <button class="btn ghost" id="bRetake">不存，重錄</button>
@@ -148,13 +172,19 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
 <section class="sheet" id="shSet">
   <div class="sh-head"><div><div class="sh-title">設定</div><div class="sh-sub" id="setSub"></div></div><button class="x" data-close>✕</button></div>
   <div class="sh-body">
+    <div class="set top"><div>美肌</div><div class="seg" id="segSkin"><button data-v="0">關</button><button data-v="1">自然</button><button data-v="2">加強</button></div></div>
+    <div class="tipline" id="skinTip">去痘痘和瑕疵、淡化黑眼圈和法令紋、淡淡的腮紅、補眉色</div>
+    <div class="set"><div>口紅</div><div class="seg" id="segLips"><button data-v="0">關</button><button data-v="1">裸色</button><button data-v="2">明顯</button></div></div>
+    <div class="set top"><div>收音</div><div class="seg" id="segAm"><button data-v="voice">只收人聲</button><button data-v="raw">自然</button><button data-v="off">不處理</button></div></div>
+    <div class="tipline" id="amTip"></div>
+    <div class="set top hide" id="micRow"><div>麥克風</div><div class="seg" id="segMic"></div></div>
+    <div class="tipline hide" id="micTip"></div>
+    <div class="set"><div>鏡頭<small id="camInfo"></small></div><div class="seg" id="segCam"><button data-v="user">前鏡頭</button><button data-v="environment">後鏡頭</button></div></div>
     <div class="set">字的大小<div class="stepper"><button id="fsDown">A−</button><b id="fsVal">28</b><button id="fsUp">A＋</button></div></div>
     <div class="set">捲動速度<div class="stepper"><button id="spDown">−</button><b id="spVal">1.0x</b><button id="spUp">＋</button></div></div>
     <div class="set"><div>開錄前倒數 3 秒</div><div class="seg" id="segCount"><button data-v="1">開</button><button data-v="0">關</button></div></div>
-    <div class="set"><div>鏡頭<small id="camInfo"></small></div><div class="seg" id="segCam"><button data-v="user">前鏡頭</button><button data-v="environment">後鏡頭</button></div></div>
-    <div class="set"><div>收音<small id="micInfo"></small></div><div class="seg" id="segNr"><button data-v="0">原音</button><button data-v="1">降噪</button></div></div>
     <button class="act" id="aReload">重新抓稿<small>稿件每天早上自動更新</small></button>
-    <button class="act" id="aCopy">複製錄影紀錄<small>錄了哪些、跳過哪些，可以貼給 Claude</small></button>
+    <button class="act" id="aCopy">複製錄影紀錄<small>錄了哪些、跳過哪些、現在的設定，可以貼給 Claude</small></button>
   </div>
 </section>
 
@@ -163,6 +193,7 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
 <div id="rot">請把手機直拿</div>
 <video id="ns" src="nosleep.mp4" playsinline muted loop class="hide"></video>
 
+<script src="fx.js"></script>
 <script>
 (() => {
 'use strict';
@@ -172,12 +203,14 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LSK = 'kd.v1';
 function safeParse(t){ try { return JSON.parse(t) || {}; } catch (e) { return {}; } }
-const S = Object.assign({done:{}, skip:{}, takes:{}, cur:null, fs:28, speed:1, count:1, facing:'user', filter:'all', free:0, nr:0}, safeParse(localStorage.getItem(LSK)));
+const S = Object.assign({done:{}, skip:{}, takes:{}, cur:null, fs:28, speed:1, count:1, facing:'user', filter:'all', free:0, ev:0, skin:1, lips:1, am:'voice', mic:''}, safeParse(localStorage.getItem(LSK)));
 const save = () => { try { localStorage.setItem(LSK, JSON.stringify(S)); } catch (e) {} };
 const hp = new URLSearchParams(location.hash.slice(1));
-const DEMO = hp.get('demo') === '1';
+const DEMO = hp.get('demo') === '1' || hp.get('demo') === 'face';
+const DEMO_SRC = hp.get('demo') === 'face' ? hp.get('src') : null;
 let DATA = null, lastLoad = 0, state = 'idle', mode = 'script', promptIdx = Math.floor(Math.random() * 50);
-let stream = null, rec = null, chunks = [], blob = null, saved = false, recT0 = 0, recDur = 0, timerI = 0, camInfo = '', micInfo = '', micWarned = false;
+let stream = null, rec = null, chunks = [], blob = null, saved = false, recT0 = 0, recDur = 0, timerI = 0, camInfo = '', micInfo = '', camGen = 0;
+let recPeak = 0, recTalk = 0, recUsedFx = false, recUsedProc = false;
 
 /* ---------- key + data ---------- */
 function getKey(){ const k = hp.get('k') || localStorage.getItem('kd.k'); if (k) { try { localStorage.setItem('kd.k', k); } catch (e) {} } return k; }
@@ -298,50 +331,260 @@ sc.addEventListener('scroll', () => { if (!running || touching || performance.no
 sc.addEventListener('wheel', () => { holdUntil = performance.now() + 700; }, {passive:true});
 
 /* ---------- prefs ---------- */
+const SKIN_T = ['關', '自然', '加強'], LIPS_T = ['關', '裸色', '明顯'];
 function applyPrefs(){
   document.documentElement.style.setProperty('--fs', S.fs + 'px');
   $('#fsVal').textContent = S.fs; $('#spVal').textContent = S.speed.toFixed(1) + 'x'; $('#tSpeed').textContent = S.speed.toFixed(1) + 'x';
   $$('#segCount button').forEach(b => b.classList.toggle('on', +b.dataset.v === +S.count));
   $$('#segCam button').forEach(b => b.classList.toggle('on', b.dataset.v === S.facing));
-  $('#camInfo').textContent = camInfo ? '畫質 ' + camInfo : '';
-  $$('#segNr button').forEach(b => b.classList.toggle('on', +b.dataset.v === +S.nr));
-  $('#micInfo').textContent = (micInfo ? '麥克風：' + micInfo + '｜' : '') + (+S.nr ? '降噪會讓人聲變悶，風大才開' : '原音最清楚，建議一直用這個');
+  $$('#segSkin button').forEach(b => b.classList.toggle('on', +b.dataset.v === +S.skin));
+  $$('#segLips button').forEach(b => b.classList.toggle('on', +b.dataset.v === +S.lips));
+  $$('#segAm button').forEach(b => b.classList.toggle('on', b.dataset.v === S.am));
+  $('#camInfo').textContent = camInfo ? '畫質 ' + camInfo + (fxOn ? '｜美肌處理中' : '') : '';
+  $('#amTip').textContent = (micInfo ? '現在用「' + micInfo + '」收音，' : '') + ({
+    voice:'旁邊有人講話比較不會收進去，音量會自動拉到剛好。在外面錄的時候，從右上角往下滑開控制中心，如果有「麥克風模式」，選「語音突顯」會更乾淨',
+    raw:'聲音最自然，適合安靜的室內，音量一樣會自動拉到剛好',
+    off:'完全不處理，麥克風收到什麼就錄什麼。另外兩種聽起來怪怪的時候再用這個',
+  }[S.am] || '');
+  $('#skinTip').textContent = '去痘痘和瑕疵、淡化黑眼圈和法令紋、淡淡的腮紅、補眉色' + skinNote();
+  const ev = Math.round(S.ev * 10) / 10;
+  $('#tSun').textContent = ev ? '☀︎ ' + (ev > 0 ? '+' : '−') + Math.abs(ev).toFixed(1) : '☀︎';
+  $('#tSun').classList.toggle('set1', !!ev);
+  $('#evr').value = ev; $('#evv').textContent = (ev > 0 ? '+' : ev < 0 ? '−' : '') + Math.abs(ev).toFixed(1);
+  paintMics();
 }
 function setSpeed(v){ S.speed = Math.round(Math.min(2, Math.max(.5, v)) * 10) / 10; save(); applyPrefs(); if (running) calcSpeed(); toast('速度 ' + S.speed.toFixed(1) + 'x'); }
 function setFs(v){ const ratio = sc.scrollHeight ? sc.scrollTop / sc.scrollHeight : 0; S.fs = Math.min(44, Math.max(20, v)); save(); applyPrefs(); sc.scrollTop = ratio * sc.scrollHeight; pos = sc.scrollTop; if (running) calcSpeed(); }
+
+/* ---------- 畫面處理（亮度、美肌、口紅） ---------- */
+const FX_OK = !!(window.KDFX && KDFX.supported());
+let fx = null, fxOn = false, fxState = '', fxSlow = 0, hwEV = false, fxWarned = false, fxBroken = false;
+function skinNote(){
+  if (!FX_OK || fxBroken) return '。這支手機這次開不起來，先用原本的畫面';
+  if (fx && fx.faceFailed) return '。這次抓不到臉部定位，先用原本的畫面';
+  if (fxSlow >= 2) return '。剛剛手機太忙先關掉了，下次打開會再試';
+  if (fxState === 'loading') return '。準備中，第一次用要下載約 20MB';
+  return '';
+}
+const faceOK = () => !(fx && fx.faceFailed);
+const fxWanted = () => FX_OK && !fxBroken && fxSlow < 2 && (((S.skin > 0 || S.lips > 0) && faceOK()) || (!hwEV && Math.abs(S.ev) > .01));
+function fxStatus(s){
+  fxState = s;
+  if (s === 'ready' && fxOn && (S.skin || S.lips)) toast('美肌準備好了 ✓');
+  if (s === 'failed' || s === 'facefail') {
+    if (s === 'failed') fxBroken = true;
+    if (!fxWarned && (S.skin || S.lips)) { fxWarned = true; toast('美肌這次開不起來，先用原本的畫面'); }
+    if (state !== 'recording') setFx(fxWanted());
+  }
+  if (s === 'slow') {
+    if (state === 'recording' || hp.get('noslow')) return;
+    fxSlow++;
+    if (fxSlow === 1) { fx.setScale(2 / 3); }
+    else { setFx(false); toast('手機有點忙，美肌先關掉'); }
+  }
+  if (s === 'size') layoutFx();
+  if (s === 'frame' && fxOn) { layoutFx(); $('#fxc').classList.remove('hide'); }
+  if ($('#shSet').classList.contains('open')) applyPrefs();
+}
+function layoutFx(){
+  const c = $('#fxc'); if (!fx || !c.width) return;
+  const vw = innerWidth, vh = innerHeight, k = Math.max(vw / c.width, vh / c.height);
+  const w = c.width * k, h = c.height * k;
+  c.style.width = w + 'px'; c.style.height = h + 'px'; c.style.left = (vw - w) / 2 + 'px'; c.style.top = (vh - h) / 2 + 'px';
+}
+function setFx(on){
+  on = !!on && FX_OK && !!stream;
+  if (on && !fx) {
+    try { fx = KDFX.create({video:$('#cam'), canvas:$('#fxc'), onStatus:fxStatus, isRecording:() => state === 'recording'}); }
+    catch (e) { fx = null; fxState = 'failed'; on = false; }
+  }
+  if (fx) fx.setParams({ev:S.ev, skin:+S.skin, lips:+S.lips});
+  if (on && !fxOn) fx.start();
+  if (!on && fxOn && fx) { fx.stop(); }
+  if (!on) $('#fxc').classList.add('hide');
+  fxOn = on && !!fx;
+  if (audDelay) audDelay.delayTime.value = fxOn ? .033 : 0; // 畫面處理慢一格，聲音也晚一格，嘴型才對得上
+  $('#fxc').classList.toggle('mirror', S.facing === 'user' && !DEMO_SRC);
+  layoutFx();
+}
+function prefChanged(){
+  save(); applyPrefs();
+  if (fx) fx.setParams({ev:S.ev, skin:+S.skin, lips:+S.lips});
+  if (state === 'recording') return;
+  setFx(fxWanted());
+}
+
+/* ---------- 亮度 ---------- */
+let evHideT = 0;
+function showEv(on){ $('#evp').classList.toggle('hide', !on); clearTimeout(evHideT); if (on) evHideT = setTimeout(() => showEv(false), 5000); }
+function setEv(v){
+  S.ev = Math.round(Math.min(1.5, Math.max(-1.5, v)) * 10) / 10; save(); applyPrefs();
+  applyHwEv();
+  if (fx) fx.setParams({ev:S.ev});
+  if (!fxOn && fxWanted() && state !== 'recording') setFx(true);
+  if (state === 'recording' && !fxOn && !hwEV) toast('錄影中調不了，停下來再調');
+  showEv(true);
+}
+function applyHwEv(){
+  const vt = stream && stream.getVideoTracks()[0];
+  if (!vt || !vt.getCapabilities) { hwEV = false; return; }
+  try {
+    const cap = vt.getCapabilities();
+    if (cap && cap.exposureCompensation && cap.exposureCompensation.max > cap.exposureCompensation.min) {
+      const c = cap.exposureCompensation, v = Math.min(c.max, Math.max(c.min, S.ev));
+      vt.applyConstraints({advanced:[{exposureMode:'continuous', exposureCompensation:v}]}).catch(() => {});
+      hwEV = true; if (fx) fx.hwEV = true; return;
+    }
+  } catch (e) {}
+  hwEV = false; if (fx) fx.hwEV = false;
+}
+
+/* ---------- 收音 ---------- */
+let actx = null, procTrack = null, procNode = null, audDelay = null, meterAn = null, meterBuf = null, meterI = 0, mics = [];
+function micShort(l){
+  if (!l) return '收音';
+  if (/iphone|ipad|built-?in|內建|手機/i.test(l)) return '手機';
+  if (/airpods/i.test(l)) return 'AirPods';
+  if (/headset|耳機|earpods|wired|lightning/i.test(l)) return '耳機';
+  if (/bluetooth|藍牙|beats|buds/i.test(l)) return '藍牙耳機';
+  return l.length > 8 ? l.slice(0, 8) + '…' : l;
+}
+function meter(lv, talk){
+  const db = lv > 0 ? 20 * Math.log10(lv) : -99;
+  $$('#mic .bars i').forEach((b, i) => b.classList.toggle('on', db > [-42, -32, -22, -12][i]));
+  $('#mic').classList.toggle('talk', !!talk);
+  if (state === 'recording') { if (lv > recPeak) recPeak = lv; if (talk) recTalk++; }
+}
+function teardownAudio(){
+  clearInterval(meterI); meterI = 0;
+  if (actx) { try { actx.close(); } catch (e) {} }
+  actx = null; procTrack = null; procNode = null; audDelay = null; meterAn = null;
+  meter(0, false);
+}
+async function setupAudio(){
+  teardownAudio();
+  const at = stream && stream.getAudioTracks()[0];
+  if (!at) return;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const gen = camGen;
+  try {
+    const ctx = new AC({latencyHint:'interactive'});
+    actx = ctx;
+    const src = ctx.createMediaStreamSource(new MediaStream([at]));
+    const dst = ctx.createMediaStreamDestination();
+    try { dst.channelCount = 1; dst.channelCountMode = 'explicit'; } catch (e) {}
+    let node = null;
+    if (S.am === 'off') {
+      // 不處理：只量音量給上面的小格子看，錄影用麥克風原本的聲音
+      meterAn = ctx.createAnalyser(); meterAn.fftSize = 1024; meterBuf = new Float32Array(1024); src.connect(meterAn);
+      meterI = setInterval(() => { meterAn.getFloatTimeDomainData(meterBuf); let m = 0; for (const v of meterBuf) { const a = Math.abs(v); if (a > m) m = a; } meter(m, m > .03); }, 60);
+      ctx.resume().catch(() => {});
+      return;
+    }
+    if (ctx.audioWorklet && window.AudioWorkletNode) {
+      try {
+        await ctx.audioWorklet.addModule('voice-worklet.js');
+        if (gen !== camGen) return;
+        node = new AudioWorkletNode(ctx, 'kd-voice', {numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[1], channelCount:1, channelCountMode:'explicit'});
+        node.port.onmessage = e => meter(e.data.l, e.data.s);
+        node.port.postMessage({mode:S.am});
+        src.connect(node);
+      } catch (e) { node = null; }
+    }
+    if (!node) {
+      // 舊的瀏覽器：用內建的壓縮器
+      const hpf = ctx.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 85;
+      const c1 = ctx.createDynamicsCompressor(); c1.threshold.value = -28; c1.knee.value = 10; c1.ratio.value = 4; c1.attack.value = .004; c1.release.value = .2;
+      const mk = ctx.createGain(); mk.gain.value = 3.2;
+      const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08;
+      src.connect(hpf); hpf.connect(c1); c1.connect(mk); mk.connect(lim); node = lim;
+      meterAn = ctx.createAnalyser(); meterAn.fftSize = 1024; meterBuf = new Float32Array(1024); lim.connect(meterAn);
+      meterI = setInterval(() => { meterAn.getFloatTimeDomainData(meterBuf); let m = 0; for (const v of meterBuf) { const a = Math.abs(v); if (a > m) m = a; } meter(m, m > .03); }, 60);
+    }
+    audDelay = ctx.createDelay(.2); audDelay.delayTime.value = fxOn ? .033 : 0;
+    node.connect(audDelay); audDelay.connect(dst);
+    const z = ctx.createGain(); z.gain.value = 0; node.connect(z); z.connect(ctx.destination);
+    procNode = node; procTrack = dst.stream.getAudioTracks()[0] || null;
+    ctx.onstatechange = () => { if (ctx.state !== 'running' && ctx.state !== 'closed' && state === 'recording') ctx.resume().catch(() => {}); };
+    ctx.resume().catch(() => {});
+  } catch (e) { teardownAudio(); }
+}
+async function audioReady(){
+  if (!actx || !procTrack) return false;
+  if (actx.state !== 'running') { try { await Promise.race([actx.resume(), sleep(600)]); } catch (e) {} }
+  return actx.state === 'running';
+}
+async function refreshMics(){
+  try { mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label); } catch (e) { mics = []; }
+  paintMics();
+}
+function paintMics(){
+  $('#micName').textContent = micShort(micInfo);
+  const row = $('#micRow'), seg = $('#segMic'), tip = $('#micTip');
+  const uniq = []; mics.forEach(m => { if (!uniq.some(u => u.label === m.label) && m.deviceId !== 'default' && m.deviceId !== 'communications') uniq.push(m); });
+  if (uniq.length < 2) { row.classList.add('hide'); tip.classList.add('hide'); return; }
+  row.classList.remove('hide'); tip.classList.remove('hide');
+  seg.textContent = '';
+  const opts = [{v:'', t:'自動'}].concat(uniq.slice(0, 3).map(m => ({v:m.label, t:micShort(m.label)})));
+  opts.forEach(o => { const b = el('button', S.mic === o.v ? 'on' : '', o.t); b.onclick = () => { if (S.mic === o.v) return; S.mic = o.v; save(); paintMics(); if (state === 'idle') startCam(); }; seg.append(b); });
+  tip.textContent = '有線耳機的麥克風離嘴巴近，在外面最清楚；AirPods 這類藍牙耳機收音像講電話，建議改用手機或有線耳機';
+}
 
 /* ---------- camera ---------- */
 function demoStream(){
   const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const g = c.getContext('2d'); const t0 = performance.now();
   (function draw(){ const t = (performance.now() - t0) / 1000; const gr = g.createLinearGradient(0, 0, 720, 1280); gr.addColorStop(0, `hsl(${(t * 25) % 360},40%,40%)`); gr.addColorStop(1, '#1d1a14'); g.fillStyle = gr; g.fillRect(0, 0, 720, 1280); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = 'bold 60px sans-serif'; g.fillText('DEMO ' + t.toFixed(1), 70, 900); requestAnimationFrame(draw); })();
   const vs = c.captureStream(30);
-  try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(); const gn = ac.createGain(); gn.gain.value = .02; const d = ac.createMediaStreamDestination(); o.connect(gn); gn.connect(d); o.start(); d.stream.getAudioTracks().forEach(t => vs.addTrack(t)); } catch (e) {}
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)(); window.__demoAC = ac;
+    const gn = ac.createGain(); const d = ac.createMediaStreamDestination(); gn.connect(d);
+    if (hp.get('asrc')) { const au = new Audio(hp.get('asrc')); au.loop = true; au.crossOrigin = 'anonymous'; window.__demoAu = au; ac.createMediaElementSource(au).connect(gn); gn.gain.value = +(hp.get('again') || .125); au.play().catch(() => {}); }
+    else { const o = ac.createOscillator(); gn.gain.value = .02; o.connect(gn); o.start(); }
+    d.stream.getAudioTracks().forEach(t => vs.addTrack(t));
+  } catch (e) {}
   return vs;
 }
-function stopCam(){ if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+function stopCam(){
+  camGen++;
+  if (fx && fxOn) { fx.stop(); }
+  fxOn = false; $('#fxc').classList.add('hide');
+  teardownAudio();
+  if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+}
 async function startCam(){
   stopCam(); $('#nocam').classList.add('hide');
-  if (DEMO) { stream = demoStream(); }
-  else {
+  const gen = camGen, cam = $('#cam');
+  if (DEMO) {
+    stream = demoStream();
+    if (DEMO_SRC) { cam.srcObject = null; cam.src = DEMO_SRC; cam.loop = true; cam.muted = true; }
+  } else {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return noCam('這個瀏覽器開不了鏡頭', '請用 iPhone 的 Safari 打開');
     const v = {facingMode:S.facing, width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30}};
-    // 原音：關掉通話用的回音消除、降噪、自動音量（iPhone 開了這些會切成講電話模式，聲音變悶變小）
-    const a = +S.nr ? {echoCancellation:true, noiseSuppression:true, autoGainControl:true} : {echoCancellation:false, noiseSuppression:false, autoGainControl:false, sampleRate:{ideal:48000}};
+    // 只收人聲：開 iPhone 的人聲處理（擋旁邊的聲音）；原音：全部關掉，聲音最自然。兩種之後都會再自動調音量
+    const a = S.am === 'voice' ? {echoCancellation:true, noiseSuppression:true, autoGainControl:true} : {echoCancellation:false, noiseSuppression:false, autoGainControl:false, sampleRate:{ideal:48000}};
+    if (S.mic) { const m = mics.find(d => d.label === S.mic); if (m) a.deviceId = {exact:m.deviceId}; }
     try { stream = await navigator.mediaDevices.getUserMedia({video:v, audio:a}); }
     catch (e) {
       if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) return noCam('還沒拿到相機和麥克風的權限', '按下面的按鈕再試一次，跳出詢問時選「允許」。如果沒有跳出來：iPhone 設定 › Safari › 相機、麥克風，改成「允許」');
       try { stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing}, audio:true}); }
       catch (e2) { return noCam('鏡頭開不起來', (e2 && e2.name ? e2.name + '。' : '') + '關掉其他正在用相機的 App，再按一次'); }
     }
+    if (gen !== camGen) { stream.getTracks().forEach(t => t.stop()); return; }
+    cam.removeAttribute('src'); cam.srcObject = stream;
   }
-  const cam = $('#cam'); cam.srcObject = stream; cam.classList.toggle('mirror', S.facing === 'user' && !DEMO);
+  cam.classList.toggle('mirror', S.facing === 'user' && !DEMO);
   try { await cam.play(); } catch (e) {}
+  if (gen !== camGen) return;
   const vt = stream.getVideoTracks()[0]; const st = vt && vt.getSettings ? vt.getSettings() : {};
-  camInfo = st.width ? `${st.width}×${st.height}` : '';
+  camInfo = st.width ? `${st.width}×${st.height}` : (cam.videoWidth ? `${cam.videoWidth}×${cam.videoHeight}` : '');
   const at = stream.getAudioTracks()[0]; micInfo = at && at.label ? at.label : '';
-  if (!micWarned && /airpods|bluetooth|beats|headset|hands-?free|耳機|藍牙/i.test(micInfo)) { micWarned = true; toast('現在用耳機的麥克風收音，拿掉耳機會清楚很多'); }
+  applyHwEv();
+  setFx(fxWanted());
+  await setupAudio();
+  if (gen !== camGen) return;
   applyPrefs();
   wake(true);
+  if (!DEMO) refreshMics();
 }
 function noCam(t, p){ $('#ncTitle').textContent = t; $('#ncText').textContent = p; $('#nocam').classList.remove('hide'); }
 
@@ -365,23 +608,36 @@ async function onRec(){
   if (state === 'counting') { state = 'idle'; document.body.classList.remove('counting'); $('#count').classList.add('hide'); return; }
   if (state !== 'idle' || !DATA) return;
   if (!stream) { await startCam(); if (!stream) return; }
+  if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+  showEv(false);
   const target = Math.max(0, $('#text').offsetTop - 8); sc.scrollTop = target; pos = target;
   if (+S.count) {
     state = 'counting'; document.body.classList.add('counting');
     for (const n of [3, 2, 1]) { $('#count').textContent = n; $('#count').classList.remove('hide'); await sleep(850); if (state !== 'counting') return; }
     $('#count').classList.add('hide'); document.body.classList.remove('counting');
   }
-  startRec();
+  state = 'starting';
+  await startRec();
 }
-function startRec(){
+async function startRec(){
   const mime = pickMime();
   if (mime === null) { state = 'idle'; return toast('這個瀏覽器不能錄影，請用 Safari'); }
-  chunks = [];
+  // 畫面：有美肌就錄處理過的畫面；聲音：處理過的聲音，有問題就退回原始的
+  const tracks = [];
+  recUsedFx = !!(fxOn && fx && fx.W);
+  const vt = recUsedFx ? fx.stream(30).getVideoTracks()[0] : stream.getVideoTracks()[0];
+  if (vt) tracks.push(vt);
+  recUsedProc = await audioReady();
+  const at = recUsedProc ? procTrack : stream.getAudioTracks()[0];
+  if (at) tracks.push(at);
+  if (!tracks.length) { state = 'idle'; return toast('錄影開不起來'); }
+  chunks = []; recPeak = 0; recTalk = 0;
   const opts = {videoBitsPerSecond:10000000, audioBitsPerSecond:192000}; if (mime) opts.mimeType = mime;
-  try { rec = new MediaRecorder(stream, opts); } catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { state = 'idle'; return toast('錄影開不起來'); } }
+  const ms = new MediaStream(tracks);
+  try { rec = new MediaRecorder(ms, opts); } catch (e) { try { rec = new MediaRecorder(ms); } catch (e2) { state = 'idle'; return toast('錄影開不起來'); } }
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   rec.onstop = onRecStop;
-  rec.start(1000);
+  try { rec.start(1000); } catch (e) { state = 'idle'; rec = null; return toast('錄影開不起來'); }
   state = 'recording'; document.body.classList.add('recording'); recT0 = Date.now();
   $('#timer').classList.remove('hide'); paintTimer(); timerI = setInterval(paintTimer, 500);
   wake(true); startScroll(1100);
@@ -400,11 +656,16 @@ function onRecStop(){
 /* ---------- review + save ---------- */
 function showReview(){
   state = 'review'; saved = false;
+  // 看回放時先把鏡頭和麥克風關掉，iPhone 才會用正常的喇叭音量播
+  stopCam(); stopScroll();
   const v = $('#rv'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(blob); v.play().catch(() => {});
   const s = mode === 'script' ? curScript() : null;
   $('#rvTitle').textContent = s ? s.title : '沒稿也能錄';
   const sec = Math.round(recDur);
   $('#rvInfo').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}｜${(blob.size / 1048576).toFixed(1)} MB`;
+  const w = $('#rvWarn');
+  if (recDur > 4 && recPeak > 0 && recPeak < .02) { w.textContent = '這支幾乎沒收到聲音，看一下麥克風有沒有被擋住，或在設定裡換一個麥克風'; w.classList.remove('hide'); }
+  else w.classList.add('hide');
   paintReview(); $('#review').classList.remove('hide');
 }
 function paintReview(){
@@ -436,10 +697,10 @@ function markSaved(){
   else S.free = (S.free || 0) + 1;
   save(); updateCounts(); paintReview(); toast('已存好 ✓');
 }
-function closeReview(){ const v = $('#rv'); v.pause(); if (v.src) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); } blob = null; $('#review').classList.add('hide'); state = 'idle'; }
+function closeReview(){ const v = $('#rv'); v.pause(); if (v.src) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); } blob = null; $('#review').classList.add('hide'); state = 'idle'; startCam(); }
 
 /* ---------- sheets ---------- */
-function openSheet(id){ if (state === 'recording' || state === 'counting') return; closeSheets(true); if (id === '#shList') renderList(); if (id === '#shSet') paintSet(); $(id).classList.add('open'); $('#scrim').classList.add('open'); }
+function openSheet(id){ if (state === 'recording' || state === 'counting' || state === 'starting') return; closeSheets(true); showEv(false); if (id === '#shList') renderList(); if (id === '#shSet') paintSet(); $(id).classList.add('open'); $('#scrim').classList.add('open'); }
 function closeSheets(keep){ $$('.sheet').forEach(s => s.classList.remove('open')); if (!keep) $('#scrim').classList.remove('open'); }
 function fmtUpdated(){ if (!DATA || !DATA.updated) return ''; const d = new Date(DATA.updated); return `稿件更新：${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
 function item(s, n, cls, restorable){
@@ -470,7 +731,7 @@ function renderList(){
   const sk = all.filter(s => S.skip[s.id] && !S.done[s.id]);
   if (sk.length) { body.append(el('div', 'sec', `跳過 ${sk.length} 支`)); sk.forEach(s => body.append(item(s, '–', 'dim', true))); }
 }
-function paintSet(){ $('#setSub').textContent = fmtUpdated(); applyPrefs(); }
+function paintSet(){ $('#setSub').textContent = fmtUpdated(); applyPrefs(); if (!DEMO) refreshMics(); }
 function skip(reason){
   const s = curScript(); closeSheets();
   if (!s) return;
@@ -481,7 +742,8 @@ function copyLog(){
   const all = ordered();
   const done = all.filter(s => S.done[s.id]).map(s => `${s.id} ${s.title}（錄了 ${S.takes[s.id] || 1} 次）`);
   const sk = all.filter(s => S.skip[s.id]).map(s => `${s.id} ${s.title}（${S.skip[s.id].r}）`);
-  const txt = ['空檔錄回報', '已錄：' + (done.join('、') || '還沒有'), '跳過：' + (sk.join('、') || '沒有'), '沒稿模式錄了 ' + (S.free || 0) + ' 支'].join('\n');
+  const setLine = `設定：美肌 ${SKIN_T[S.skin]}、口紅 ${LIPS_T[S.lips]}、收音 ${({voice:'只收人聲', raw:'自然', off:'不處理'})[S.am] || S.am}、麥克風 ${micInfo || '不明'}、亮度 ${S.ev}、畫面 ${camInfo || '不明'}${fxOn ? '（美肌處理中' + (fx && fx.fps ? ' ' + Math.round(fx.fps) + 'fps' : '') + '）' : ''}${fxState === 'failed' && fx ? '、美肌錯誤 ' + fx.failed : ''}`;
+  const txt = ['空檔錄回報', '已錄：' + (done.join('、') || '還沒有'), '跳過：' + (sk.join('、') || '沒有'), '沒稿模式錄了 ' + (S.free || 0) + ' 支', setLine].join('\n');
   const ok = () => toast('已複製，可以貼給 Claude');
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, () => prompt('複製這段', txt));
   else prompt('複製這段', txt);
@@ -496,6 +758,7 @@ $('#rec').onclick = onRec;
 $('#btnNext').onclick = () => { if (state === 'idle') { if (mode === 'free') { promptIdx++; render(); } else goNext(); } };
 $('#btnList').onclick = () => openSheet('#shList');
 $('#gear').onclick = () => openSheet('#shSet');
+$('#mic').onclick = () => openSheet('#shSet');
 $('#scrim').onclick = () => closeSheets();
 $$('[data-close]').forEach(b => b.onclick = () => closeSheets());
 $$('.f').forEach(f => f.onclick = () => { S.filter = f.dataset.f; save(); renderList(); if (state === 'idle') render(); });
@@ -504,31 +767,46 @@ $('#tPause').onclick = togglePause;
 $('#tSlow').onclick = () => setSpeed(S.speed - .1);
 $('#tFast').onclick = () => setSpeed(S.speed + .1);
 $('#tSpeed').onclick = () => setSpeed(1);
+$('#tSun').onclick = () => showEv($('#evp').classList.contains('hide'));
+$('#evr').addEventListener('input', e => setEv(+e.target.value));
+$('#evz').onclick = () => setEv(0);
 $('#spDown').onclick = () => setSpeed(S.speed - .1);
 $('#spUp').onclick = () => setSpeed(S.speed + .1);
 $('#fsDown').onclick = () => setFs(S.fs - 2);
 $('#fsUp').onclick = () => setFs(S.fs + 2);
 $$('#segCount button').forEach(b => b.onclick = () => { S.count = +b.dataset.v; save(); applyPrefs(); });
 $$('#segCam button').forEach(b => b.onclick = () => { if (S.facing === b.dataset.v) return; S.facing = b.dataset.v; save(); applyPrefs(); startCam(); });
-$$('#segNr button').forEach(b => b.onclick = () => { if (+S.nr === +b.dataset.v) return; S.nr = +b.dataset.v; save(); applyPrefs(); startCam(); });
+$$('#segSkin button').forEach(b => b.onclick = () => { S.skin = +b.dataset.v; prefChanged(); });
+$$('#segLips button').forEach(b => b.onclick = () => { S.lips = +b.dataset.v; prefChanged(); });
+$$('#segAm button').forEach(b => b.onclick = () => { if (S.am === b.dataset.v) return; S.am = b.dataset.v; save(); applyPrefs(); if (state === 'idle') startCam(); });
 $('#aReload').onclick = () => { closeSheets(); load().then(() => toast('稿件已更新')); };
 $('#aCopy').onclick = copyLog;
 $('#ncBtn').onclick = () => startCam();
 $('#bSave').onclick = saveClip;
 $('#bNext').onclick = () => { closeReview(); goNext(); };
 $('#bRetake').onclick = () => { closeReview(); resetScroll(); };
+// iPhone 的聲音要碰一下螢幕才會開始處理
+const unlock = () => { if (actx && actx.state !== 'running') actx.resume().catch(() => {}); if (window.__demoAC) { window.__demoAC.resume().catch(() => {}); if (window.__demoAu) window.__demoAu.play().catch(() => {}); } };
+document.addEventListener('touchend', unlock, {passive:true});
+document.addEventListener('click', unlock);
+addEventListener('resize', layoutFx);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (state === 'recording') stopRec(); else if (state === 'counting') { state = 'idle'; document.body.classList.remove('counting'); $('#count').classList.add('hide'); } stopCam(); wake(false); }
-  else { if (getKey()) { startCam(); if (Date.now() - lastLoad > 20 * 60 * 1000) load(); } }
+  if (document.hidden) { if (state === 'recording') stopRec(); else if (state === 'counting') { state = 'idle'; document.body.classList.remove('counting'); $('#count').classList.add('hide'); } if (state !== 'review') stopCam(); wake(false); }
+  else { if (fxSlow && fx) { fxSlow = 0; fx.setScale(1); } if ((getKey() || DEMO) && state !== 'review') { startCam(); if (getKey() && Date.now() - lastLoad > 20 * 60 * 1000) load(); } }
 });
 
 applyPrefs(); paintPause();
-if (getKey()) { load(); startCam(); } else lock('這是私人頁面', '請從 Claude 給你的連結打開');
+if (DEMO && !getKey()) {
+  // 測試模式：沒有鑰匙也能開，用一支示範稿
+  DATA = {updated:new Date().toISOString(), prompts:['你現在在哪？'], scripts:[{id:'demo1', created:'2026-12-06', title:'示範稿', pillar:'系統', where:'任何地方', keyword:'剪片', seconds:60, hint:'測試用', lines:['如果你一週只有 1 小時做內容，就做這件事','方法 3 步，1 分鐘講完','第一步，先打開你的私訊','第二步，抄下 3 句客人講過的話','第三步，把這 3 句變成 3 支影片的第一句'], alts:[]}]};
+  render(); startCam();
+} else if (getKey()) { load(); startCam(); } else lock('這是私人頁面', '請從 Claude 給你的連結打開');
 if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
   const hadCtrl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && state === 'idle' && !blob) location.reload(); });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+if (DEMO) window.__kd = {S, get fx(){ return fx; }, get fxOn(){ return fxOn; }, get actx(){ return actx; }, get state(){ return state; }, get blob(){ return blob; }, get recInfo(){ return {recPeak, recTalk, recUsedFx, recUsedProc, recDur}; }, startCam, onRec, stopRec, setEv};
 })();
 </script>
 </body>
