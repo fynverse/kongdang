@@ -129,7 +129,7 @@ void main(){
     vec2 px = uv * uRes;
     vec3 q = texture(Q3, uv).rgb;
     float face = m.b * uFade, sk = skinP(c);
-    float under = (ell(px, uUA) + ell(px, uUB)) * uYaw, fold = (cap(px, uFA, uFR) + cap(px, uFB, uFR)) * uYaw;
+    float under = (ell(px, uUA) + ell(px, uUB)) * uYaw, fold = uFold > 0. ? (cap(px, uFA, uFR) + cap(px, uFB, uFR)) * uYaw : 0.;
     // 1. 去瑕疵：皮膚用保邊模糊，再補回一點細紋理，不會像塑膠
     if (uSkin > 0.) {
       vec3 h = texture(H1, uv).rgb, b = texture(H3, uv).rgb;
@@ -382,7 +382,8 @@ function create(opts){
       pass(P.gauss, Q3, u => { bind(0, Q2.t, u.s); gl.uniform2f(u.d, 0, 1.6 / Q1.h); });
     }
     const L = p.lips === 2 ? [15, 3, 4] : p.lips === 1 ? [10, 1.5, 2] : [0, 0, 0];
-    const SK = p.skin === 2 ? [.85, .22, .75, .6] : p.skin === 1 ? [.62, .32, .55, .42] : [0, 0, 0, 0];
+    // 第 4 個是法令紋：12/6 Fyn 說提亮出現兩條白白的太奇怪，先關掉（設 0 就完全不處理）
+    const SK = p.skin === 2 ? [.85, .22, .75, 0] : p.skin === 1 ? [.62, .32, .55, 0] : [0, 0, 0, 0];
     pass(P.fin, null, u => {
       bind(0, T0, u.T0);
       if (on) { bind(1, H1.t, u.H1); bind(2, H3.t, u.H3); bind(3, Q3.t, u.Q3); bind(4, MB.t, u.MB); }

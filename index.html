@@ -173,7 +173,7 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
   <div class="sh-head"><div><div class="sh-title">設定</div><div class="sh-sub" id="setSub"></div></div><button class="x" data-close>✕</button></div>
   <div class="sh-body">
     <div class="set top"><div>美肌</div><div class="seg" id="segSkin"><button data-v="0">關</button><button data-v="1">自然</button><button data-v="2">加強</button></div></div>
-    <div class="tipline" id="skinTip">去痘痘和瑕疵、淡化黑眼圈和法令紋、淡淡的腮紅、補眉色</div>
+    <div class="tipline" id="skinTip">去痘痘和瑕疵、淡化黑眼圈、淡淡的腮紅、補眉色</div>
     <div class="set"><div>口紅</div><div class="seg" id="segLips"><button data-v="0">關</button><button data-v="1">裸色</button><button data-v="2">明顯</button></div></div>
     <div class="set top"><div>收音</div><div class="seg" id="segAm"><button data-v="voice">只收人聲</button><button data-v="raw">自然</button><button data-v="off">不處理</button></div></div>
     <div class="tipline" id="amTip"></div>
@@ -346,7 +346,7 @@ function applyPrefs(){
     raw:'聲音最自然，適合安靜的室內，音量一樣會自動拉到剛好',
     off:'完全不處理，麥克風收到什麼就錄什麼。另外兩種聽起來怪怪的時候再用這個',
   }[S.am] || '');
-  $('#skinTip').textContent = '去痘痘和瑕疵、淡化黑眼圈和法令紋、淡淡的腮紅、補眉色' + skinNote();
+  $('#skinTip').textContent = '去痘痘和瑕疵、淡化黑眼圈、淡淡的腮紅、補眉色' + skinNote();
   const ev = Math.round(S.ev * 10) / 10;
   $('#tSun').textContent = ev ? '☀︎ ' + (ev > 0 ? '+' : '−') + Math.abs(ev).toFixed(1) : '☀︎';
   $('#tSun').classList.toggle('set1', !!ev);
