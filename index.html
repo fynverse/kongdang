@@ -33,8 +33,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .skiplink{font-size:12.5px;color:rgba(251,246,236,.55);text-decoration:underline;margin-top:8px;display:inline-block}
 #text{margin-top:20px;padding-bottom:4px}
 .ln{font-size:var(--fs);line-height:1.45;font-weight:600;margin:0 0 .42em;text-shadow:0 1px 3px rgba(0,0,0,.55)}
-.cue{font-size:calc(var(--fs)*.58);line-height:1.45;color:var(--gold);margin:.3em 0 .55em;font-weight:500}
+/* 提示行（不用唸，照著做）：金色標籤，比句子小但一眼看得到 */
+.cue{font-size:calc(var(--fs)*.7);line-height:1.35;color:#f6dca6;font-weight:700;margin:.5em 0 .62em;padding:.2em .62em .24em;width:-webkit-fit-content;width:fit-content;max-width:100%;background:rgba(217,183,121,.22);border-left:3px solid var(--gold);border-radius:3px;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.cue .cx{display:block;font-size:.86em;font-weight:500;color:var(--cream);opacity:.9;margin-top:.12em}
 .cue.end{margin-top:1.1em}
+.cue.hold::after{content:'';display:block;height:3px;margin-top:.3em;border-radius:2px;background:var(--gold);transform-origin:left;transform:scaleX(var(--hp,0))}
+.cue.holding{background:rgba(217,183,121,.36)}
 .padb{height:46vh}
 #gear{position:absolute;top:calc(var(--st) + 8px);right:12px;width:38px;height:38px;border-radius:50%;background:var(--glass);border:1px solid var(--line);font-size:18px;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:5}
 #mic{position:absolute;top:calc(var(--st) + 8px);left:12px;height:38px;padding:0 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;z-index:5}
@@ -115,23 +119,6 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
 #msg p{font-size:14px;line-height:1.65;color:rgba(251,246,236,.7);margin:0}
 #toast{position:absolute;left:50%;top:calc(var(--st) + 14px);transform:translate(-50%,-30px);opacity:0;transition:all .25s;padding:9px 16px;border-radius:999px;background:rgba(251,246,236,.96);color:var(--ink);font-size:14px;font-weight:800;z-index:40;white-space:nowrap;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-/* 一句一句（VSL）：一次只亮一句、字放大，講完一句停一下就換下一句 */
-#step{display:none;position:absolute;inset:0;padding:calc(var(--st) + 56px) 22px 14px;flex-direction:column;justify-content:flex-start;gap:10px;overflow:hidden}
-body.stepon #step{display:flex}
-body.stepon #scroll{display:none}
-#step .pg{font-size:12.5px;color:var(--gold);line-height:1.5}
-#step .sp{font-size:calc(var(--fs) * .6);color:rgba(251,246,236,.34);line-height:1.4}
-#step .sc{font-size:calc(var(--fs) * .6);color:var(--gold);font-weight:500;line-height:1.4}
-#step .cur{font-size:calc(var(--fs) * 1.4);font-weight:700;line-height:1.32;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-#step .sn{font-size:calc(var(--fs) * .7);color:rgba(251,246,236,.5);line-height:1.4}
-#step .tap{font-size:12px;color:rgba(251,246,236,.42);margin-top:auto}
-body.land.stepon #prompter{width:56%}
-body.land #step{justify-content:center;padding:14px 34px 14px calc(env(safe-area-inset-left) + 16px)}
-body.land.camR #step{padding:14px calc(env(safe-area-inset-right) + 16px) 14px 34px}
-body.land #step .tap{margin-top:6px}
-#tBack,#tNext{display:none}
-body.stepon #tBack,body.stepon #tNext{display:block}
-body.stepon #tPause,body.stepon #tSlow,body.stepon #tSpeed,body.stepon #tFast{display:none}
 /* 橫拿錄（VSL）：字放在前鏡頭那一側，眼神才對得上；按鈕放另一側 */
 #tFlip{display:none}
 body.land #tFlip{display:block}
@@ -142,6 +129,7 @@ body.land #scroll{padding-top:22vh;-webkit-mask-image:linear-gradient(to bottom,
 body.land.camL #scroll{padding-left:calc(env(safe-area-inset-left) + 14px);padding-right:34px}
 body.land.camR #scroll{padding-right:calc(env(safe-area-inset-right) + 14px);padding-left:34px}
 body.land .ln{font-size:calc(var(--fs) * .86)}
+body.land .cue{font-size:calc(var(--fs) * .62)}
 body.land .padb{height:62vh}
 body.land #bar{top:0;bottom:0;left:auto;right:auto;flex-direction:column;justify-content:center;gap:16px;padding:0}
 body.land.camL #bar{right:calc(env(safe-area-inset-right) + 16px)}
@@ -175,7 +163,7 @@ body.land .panel{width:min(42vw,330px);flex:none;overflow-y:auto;border-top:0;bo
 <body>
 <video id="cam" autoplay playsinline muted></video>
 <canvas id="fxc" class="hide"></canvas>
-<div id="prompter"><div id="scroll"><div id="meta"></div><div id="text"></div><div class="padb"></div></div><div id="step"></div></div>
+<div id="prompter"><div id="scroll"><div id="meta"></div><div id="text"></div><div class="padb"></div></div></div>
 <button id="mic" aria-label="收音"><span class="bars"><i></i><i></i><i></i><i></i></span><span id="micName">收音</span></button>
 <button id="gear" aria-label="設定">⚙︎</button>
 <div id="tune">
@@ -184,8 +172,6 @@ body.land .panel{width:min(42vw,330px);flex:none;overflow-y:auto;border-top:0;bo
   <button class="mini" id="tSpeed" aria-label="目前速度">1.0x</button>
   <button class="mini" id="tFast" aria-label="快一點">快</button>
   <button class="mini" id="tSun" aria-label="調亮度">☀︎</button>
-  <button class="mini" id="tBack" aria-label="上一句">‹ 上一句</button>
-  <button class="mini" id="tNext" aria-label="下一句">下一句 ›</button>
   <button class="mini" id="tFlip" aria-label="字換到另一邊">⇆</button>
 </div>
 <div id="evp" class="hide"><span>暗</span><input id="evr" type="range" min="-1.5" max="1.5" step="0.1" value="0" aria-label="亮度"><span>亮</span><b id="evv">0</b><button class="z" id="evz">歸零</button></div>
@@ -238,8 +224,6 @@ body.land .panel{width:min(42vw,330px);flex:none;overflow-y:auto;border-top:0;bo
     <div class="set"><div>鏡頭<small id="camInfo"></small></div><div class="seg" id="segCam"><button data-v="user">前鏡頭</button><button data-v="environment">後鏡頭</button></div></div>
     <div class="set">字的大小<div class="stepper"><button id="fsDown">A−</button><b id="fsVal">28</b><button id="fsUp">A＋</button></div></div>
     <div class="set">捲動速度<div class="stepper"><button id="spDown">−</button><b id="spVal">1.0x</b><button id="spUp">＋</button></div></div>
-    <div class="set top"><div>VSL 讀稿</div><div class="seg" id="segVr"><button data-v="step">一句一句</button><button data-v="scroll">自動捲動</button></div></div>
-    <div class="tipline">一句一句：一次只亮一句、字比較大，講完停一下就自動換下一句，站遠一點也看得到；也可以點字換句</div>
     <div class="set"><div>開錄前倒數 3 秒</div><div class="seg" id="segCount"><button data-v="1">開</button><button data-v="0">關</button></div></div>
     <button class="act" id="aReload">重新抓稿<small>稿件每天早上自動更新</small></button>
     <button class="act" id="aCopy">複製錄影紀錄<small>錄了哪些、跳過哪些、現在的設定，可以貼給 Claude</small></button>
@@ -335,14 +319,23 @@ function render(){
   if (s.orient === 'landscape' && !land) meta.append(el('div', 'ohint', '這支要橫拿錄：從右上角往下滑開控制中心，關掉「直向鎖定」，再把手機轉橫，字會自己跑到前鏡頭那一側'));
   if (s.orient === 'portrait' && land) meta.append(el('div', 'ohint', '這支要直拿錄，把手機轉直'));
   if (!V) { const sk = el('button', 'skiplink', '這支不想錄？'); sk.onclick = () => openSheet('#shSkip'); meta.append(sk); }
-  s.lines.forEach(l => box.append(el('p', /^【/.test(l) ? 'cue' : 'ln', l)));
+  s.lines.forEach(l => box.append(/^【/.test(l) ? cueEl(l) : el('p', 'ln', l)));
   if (s.alts && s.alts.length) {
-    box.append(el('p', 'cue', '【時間夠的話，下面兩個開場各講一次，剪片時挑】'));
-    s.alts.forEach((a, i) => { box.append(el('p', 'cue', `【開場 ${i + 2}】`)); box.append(el('p', 'ln', a)); });
+    box.append(cueEl('【時間夠的話，下面兩個開場各講一次，剪片時挑】'));
+    s.alts.forEach((a, i) => { box.append(cueEl(`【開場 ${i + 2}】`)); box.append(el('p', 'ln', a)); });
   }
-  box.append(el('p', 'cue end', '【講完了，按停止】'));
+  box.append(cueEl('【講完了，按停止】', 'end'));
   resetScroll(); updateCounts();
-  setStep(s);
+}
+// 【】提示行：不用唸，照著做。括號拿掉做成金色標籤；「｜」後面是補充（例如 AI 回的那句），另起一行
+// 寫了「停 N 秒」「停一拍」的，捲到讀字的位置會照秒數停下來，金色條跑滿再繼續
+function holdSec(t){ const m = t.match(/停\s*(\d+(?:\.\d+)?)\s*秒/); return m ? Math.min(10, +m[1]) : /停一拍|停一下/.test(t) ? 1 : 0; }
+function cueEl(l, extra){
+  const t = l.replace(/^【/, '').replace(/】$/, ''), [a, ...b] = t.split('｜');
+  const p = el('p', 'cue' + (extra ? ' ' + extra : ''), a);
+  if (b.length) p.append(el('span', 'cx', b.join('｜')));
+  const h = holdSec(t); if (h) { p.dataset.hold = h; p.classList.add('hold'); }
+  return p;
 }
 function renderFree(meta, box){
   const P = DATA.prompts && DATA.prompts.length ? DATA.prompts : ['你現在在哪？講講你眼前看到的東西，再講一件你今天在想的事'];
@@ -353,28 +346,49 @@ function renderFree(meta, box){
   const chips = el('div', 'chips'); chips.append(el('span', 'chip', '沒稿也能錄')); chips.append(el('span', 'chip', '30 到 60 秒')); meta.append(chips);
   const nx = el('button', 'skiplink', '換一題'); nx.onclick = () => { promptIdx++; render(); }; meta.append(nx);
   if (left) { const back = el('button', 'skiplink', '回到稿件'); back.style.marginLeft = '14px'; back.onclick = () => { S.cur = null; save(); render(); }; meta.append(back); }
-  box.append(el('p', 'cue', '【想到什麼講什麼，先講一句你在哪】'), el('p', 'ln', q), el('p', 'cue end', '【講完了，按停止】'));
-  resetScroll(); setStep(null);
+  box.append(cueEl('【想到什麼講什麼，先講一句你在哪】'), el('p', 'ln', q), cueEl('【講完了，按停止】', 'end'));
+  resetScroll();
 }
 
 /* ---------- teleprompter scroll ---------- */
 const sc = $('#scroll');
 let pos = 0, running = false, paused = false, last = 0, pxps = 20, raf = 0, holdUntil = 0, touching = false, tStart = null, lastTouch = 0;
 function spokenChars(){ return $$('#text .ln').reduce((n, p) => n + p.textContent.replace(/[^一-鿿A-Za-z0-9]/g, '').length, 0) || 1; }
-function calcSpeed(){
-  const first = $('#text').offsetTop, endEl = $('#text .end');
-  const dist = Math.max(40, (endEl ? endEl.offsetTop : sc.scrollHeight) - first);
-  pxps = Math.max(5, dist / (spokenChars() / (4.3 * S.speed)));
+// 每一行在捲動裡佔的位置：要唸的句子照講話速度走；提示行不用唸，約 0.8 秒滑過去；【停 N 秒】走到讀字的位置停 N 秒
+let slots = [], rY = 0, cueHold = null;
+const CUE_SEC = .8;
+function buildSlots(){
+  endHold(); rY = readY();
+  const ps = $$('#text p');
+  slots = ps.map((p, i) => { const top = p.offsetTop, nx = ps[i + 1]; p.style.removeProperty('--hp'); return {p, top, bot:nx ? nx.offsetTop : top + p.offsetHeight, ln:p.classList.contains('ln'), hold:+(p.dataset.hold || 0), done:false}; });
 }
-function resetScroll(){ stopScroll(); sc.scrollTop = 0; pos = 0; }
+function calcSpeed(){
+  buildSlots();
+  // 速度只用要唸的句子算：提示行的高度不算進去，提示一多才不會捲得比講話快
+  const dist = slots.reduce((n, z) => n + (z.ln ? z.bot - z.top : 0), 0);
+  pxps = Math.max(5, Math.max(40, dist) / (spokenChars() / (4.3 * S.speed)));
+}
+function endHold(){ if (!cueHold) return; cueHold.p.classList.remove('holding'); cueHold = null; }
+function resetScroll(){ stopScroll(); sc.scrollTop = 0; pos = 0; slots = []; }
 function startScroll(delay){ calcSpeed(); running = true; paused = false; holdUntil = performance.now() + (delay || 0); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); paintPause(); }
-function stopScroll(){ running = false; paused = false; cancelAnimationFrame(raf); paintPause(); }
+function stopScroll(){ running = false; paused = false; endHold(); cancelAnimationFrame(raf); paintPause(); }
 function tick(t){
   if (!running) return;
   const dt = Math.min(1, (t - last) / 1000); last = t;
-  if (!paused && !touching && t > holdUntil) {
-    const max = sc.scrollHeight - sc.clientHeight;
-    pos = Math.min(max, pos + pxps * dt); sc.scrollTop = pos;
+  if (cueHold) {
+    // 停的時候自己動了（點一下暫停、手指拉）就不等了，交給她
+    if (paused || touching) endHold();
+    else { const k = (t - cueHold.t0) / cueHold.ms; cueHold.p.style.setProperty('--hp', Math.min(1, k).toFixed(3)); if (k >= 1) endHold(); }
+  } else if (!paused && !touching && t > holdUntil) {
+    const max = sc.scrollHeight - sc.clientHeight, y = pos + rY;
+    const z = slots.find(s => y < s.bot);
+    const v = z && !z.ln ? Math.max(pxps, (z.bot - z.top) / CUE_SEC) : pxps;
+    let np = Math.min(max, pos + v * dt);
+    // 往回拉過頭的【停 N 秒】，再捲到時要再停一次
+    slots.forEach(s => { if (s.done && s.top > y + 30) s.done = false; });
+    const h = slots.find(s => s.hold && !s.done && s.top > y - .5 && s.top - rY <= np);
+    if (h) { np = Math.max(pos, h.top - rY); h.done = true; cueHold = {p:h.p, t0:t, ms:h.hold * 1000}; h.p.classList.add('holding'); h.p.style.setProperty('--hp', 0); }
+    pos = np; sc.scrollTop = pos;
   }
   raf = requestAnimationFrame(tick);
 }
@@ -394,48 +408,6 @@ sc.addEventListener('mousedown', e => { if (Date.now() - lastTouch < 900) return
 sc.addEventListener('mouseup', e => { if (!md || Date.now() - lastTouch < 900) return; if (Math.abs(e.clientY - md.y) < 6 && performance.now() - md.t < 320 && running && !e.target.closest('button')) togglePause(); md = null; });
 sc.addEventListener('scroll', () => { if (!running || touching || performance.now() < holdUntil) pos = sc.scrollTop; }, {passive:true});
 sc.addEventListener('wheel', () => { holdUntil = performance.now() + 700; }, {passive:true});
-
-/* ---------- 一句一句（VSL） ---------- */
-// 照課程的錄法：一次只看一句、記住、對鏡頭講；講完停一下就自動換下一句，站遠也不用碰手機
-let steps = [], stepIdx = 0, stepOn = false, stepScript = null;
-const vad = {t:0, talk:0, sil:0, on:false};
-// 處理過的聲音講話時約 -10 到 -3 dBFS、停頓時壓到 -24 dBFS 以下：高於 -20 算在講，低於 -24 算停，中間維持原判斷
-function stepTalk(lv){ if (lv > .1) vad.on = true; else if (lv < .063) vad.on = false; return vad.on; }
-function setStep(s){
-  stepOn = !!(s && isV(s) && (S.vr || 'step') === 'step');
-  document.body.classList.toggle('stepon', stepOn);
-  if (!stepOn) { $('#step').textContent = ''; return; }
-  stepScript = s; steps = []; let cues = [];
-  s.lines.forEach(l => { if (/^【/.test(l)) cues.push(l); else { steps.push({cues, t:l}); cues = []; } });
-  steps.push({cues:cues.concat(['【講完了，按停止】']), t:'', end:true});
-  stepIdx = 0; paintStep();
-}
-function stepGo(d){
-  if (!stepOn) return;
-  stepIdx = Math.min(steps.length - 1, Math.max(0, stepIdx + d));
-  vad.talk = 0; vad.sil = 0; paintStep();
-}
-function stepVad(talk){
-  const now = performance.now(), dt = vad.t ? Math.min(200, now - vad.t) : 0; vad.t = now;
-  const st = steps[stepIdx]; if (!st || st.end) return;
-  if (talk) { vad.talk += dt; vad.sil = 0; } else if (vad.talk > 0) vad.sil += dt;
-  // 講了這句一半多的時間再停 0.45 秒就換；講得快的話，講了四分之一以上、停 1.3 秒也換。講到一半換氣不會跳走
-  const exp = st.t.replace(/[^一-鿿A-Za-z0-9]/g, '').length / 4.3 * 1000;
-  if ((vad.talk >= Math.max(500, exp * .55) && vad.sil >= 450) || (vad.talk >= Math.max(400, exp * .25) && vad.sil >= 1300)) stepGo(1);
-}
-function paintStep(){
-  const box = $('#step'), s = stepScript; box.textContent = '';
-  if (!s) return;
-  const n = steps.length - 1, cur = steps[stepIdx], prev = steps[stepIdx - 1], next = steps[stepIdx + 1];
-  box.append(el('div', 'pg', `${s.title}｜${cur.end ? '講完了' : `第 ${stepIdx + 1}／${n} 句`}`));
-  if (state === 'idle' && s.orient === 'landscape' && !land) box.append(el('div', 'ohint', '這支要橫拿錄：從右上角往下滑開控制中心，關掉「直向鎖定」，再把手機轉橫，字會自己跑到前鏡頭那一側'));
-  if (state === 'idle' && s.orient === 'portrait' && land) box.append(el('div', 'ohint', '這支要直拿錄，把手機轉直'));
-  if (prev && prev.t) box.append(el('div', 'sp', prev.t));
-  cur.cues.forEach(c => box.append(el('div', 'sc', c)));
-  if (cur.t) box.append(el('div', 'cur', cur.t));
-  if (next && next.t) box.append(el('div', 'sn', next.t));
-  box.append(el('div', 'tap', state === 'recording' ? '講完停一下會自動換下一句，也可以點字換句' : '按紅色鈕開始錄；點字可以先順一遍'));
-}
 
 /* ---------- 直拿／橫拿 ---------- */
 let land = false;
@@ -469,7 +441,6 @@ function applyPrefs(){
   $$('#segSkin button').forEach(b => b.classList.toggle('on', +b.dataset.v === +S.skin));
   $$('#segLips button').forEach(b => b.classList.toggle('on', +b.dataset.v === +S.lips));
   $$('#segAm button').forEach(b => b.classList.toggle('on', b.dataset.v === S.am));
-  $$('#segVr button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.vr || 'step')));
   $('#camInfo').textContent = camInfo ? '畫質 ' + camInfo + (fxOn ? '｜美肌處理中' : '') : '';
   $('#amTip').textContent = (micInfo ? '現在用「' + micInfo + '」收音，' : '') + ({
     voice:'旁邊有人講話比較不會收進去，音量會自動拉到剛好。在外面錄的時候，從右上角往下滑開控制中心，如果有「麥克風模式」，選「語音突顯」會更乾淨',
@@ -583,7 +554,7 @@ function meter(lv, talk){
   const db = lv > 0 ? 20 * Math.log10(lv) : -99;
   $$('#mic .bars i').forEach((b, i) => b.classList.toggle('on', db > [-42, -32, -22, -12][i]));
   $('#mic').classList.toggle('talk', !!talk);
-  if (state === 'recording') { if (lv > recPeak) recPeak = lv; if (talk) recTalk++; if (stepOn) stepVad(stepTalk(lv)); }
+  if (state === 'recording') { if (lv > recPeak) recPeak = lv; if (talk) recTalk++; }
 }
 function teardownAudio(){
   clearInterval(meterI); meterI = 0;
@@ -771,8 +742,7 @@ async function startRec(){
   try { rec.start(1000); } catch (e) { state = 'idle'; rec = null; return toast('錄影開不起來'); }
   state = 'recording'; document.body.classList.add('recording'); recT0 = Date.now();
   $('#timer').classList.remove('hide'); paintTimer(); timerI = setInterval(paintTimer, 500);
-  wake(true);
-  if (stepOn) { stepGo(-stepIdx); vad.t = 0; } else startScroll(1100);
+  wake(true); startScroll(1100);
 }
 function paintTimer(){ const s = Math.floor((Date.now() - recT0) / 1000); $('#timer').textContent = '● ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function stopRec(){ stopScroll(); if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) { onRecStop(); } } }
@@ -909,10 +879,6 @@ $('#tSun').onclick = () => showEv($('#evp').classList.contains('hide'));
 $('#evr').addEventListener('input', e => setEv(+e.target.value));
 $('#evz').onclick = () => setEv(0);
 $('#tFlip').onclick = () => { S.flip = !S.flip; save(); orient(); toast('字換到另一邊了'); };
-$('#tBack').onclick = () => stepGo(-1);
-$('#tNext').onclick = () => stepGo(1);
-$('#step').addEventListener('click', e => { if (!e.target.closest('button')) stepGo(1); });
-$$('#segVr button').forEach(b => b.onclick = () => { S.vr = b.dataset.v; save(); applyPrefs(); if (state === 'idle') render(); });
 $('#spDown').onclick = () => setSpeed(S.speed - .1);
 $('#spUp').onclick = () => setSpeed(S.speed + .1);
 $('#fsDown').onclick = () => setFs(S.fs - 2);
@@ -941,7 +907,7 @@ document.addEventListener('visibilitychange', () => {
 applyPrefs(); paintPause(); orient();
 if (DEMO && !getKey()) {
   // 測試模式：沒有鑰匙也能開，用一支示範稿
-  DATA = {updated:new Date().toISOString(), prompts:['你現在在哪？'], scripts:[{id:'demo1', created:'2026-12-06', title:'示範稿', pillar:'系統', where:'任何地方', keyword:'剪片', seconds:60, hint:'測試用', lines:['如果你一週只有 1 小時做內容，就做這件事','方法 3 步，1 分鐘講完','第一步，先打開你的私訊','第二步，抄下 3 句客人講過的話','第三步，把這 3 句變成 3 支影片的第一句'], alts:[]}, {id:'demoV1', created:'2026-12-06', title:'VSL 示範：橫拿錄', pillar:'介紹頁 VSL', group:'VSL', order:1, orient:'landscape', where:'戶外更好', keyword:'', seconds:30, hint:'測試用', lines:['【開場 1】','已經在賣課、當教練顧問的你','給我 3 分鐘','我打開遊牧一家給你看','你的影片，怎麼交給 Claude 剪','你只要出現，把你想分享的話講出來','【我是誰】','我是 Fyn','180 天，IG 成長突破 10 萬粉'], alts:[]}, {id:'demoV2', created:'2026-12-06', title:'VSL 示範：直拿版', pillar:'介紹頁 VSL', group:'VSL', order:2, orient:'portrait', where:'戶外更好', keyword:'', seconds:20, hint:'測試用', lines:['【開場 1】','已經在賣課、當教練顧問的你','給我 3 分鐘'], alts:[]}]};
+  DATA = {updated:new Date().toISOString(), prompts:['你現在在哪？'], scripts:[{id:'demo1', created:'2026-12-06', title:'示範稿', pillar:'系統', where:'任何地方', keyword:'剪片', seconds:60, hint:'測試用', lines:['【開場：看著鏡頭，語氣肯定】','如果你一週只有 1 小時做內容，就做這件事','方法 3 步，1 分鐘講完','【停 2 秒｜AI：你錄完丟給我，大約 5 分鐘】','【手比 1】','第一步，先打開你的私訊','【手比 2】','第二步，抄下 3 句客人講過的話','【手比 3】','第三步，把這 3 句變成 3 支影片的第一句','【笑著，手指往下指】','留言「剪片」','我把連結傳給你'], alts:[]}, {id:'demoV1', created:'2026-12-06', title:'VSL 示範：橫拿錄', pillar:'介紹頁 VSL', group:'VSL', order:1, orient:'landscape', where:'戶外更好', keyword:'', seconds:30, hint:'測試用', lines:['【開場 1】','已經在賣課、當教練顧問的你','給我 3 分鐘','【停 2 秒，接著講】','我打開遊牧一家給你看','你的影片，怎麼交給 Claude 剪','你只要出現，把你想分享的話講出來','【我是誰】','【笑，像跟新朋友打招呼】','我是 Fyn','180 天，IG 成長突破 10 萬粉'], alts:[]}, {id:'demoV2', created:'2026-12-06', title:'VSL 示範：直拿版', pillar:'介紹頁 VSL', group:'VSL', order:2, orient:'portrait', where:'戶外更好', keyword:'', seconds:20, hint:'測試用', lines:['【開場 1】','已經在賣課、當教練顧問的你','給我 3 分鐘'], alts:[]}]};
   render(); startCam();
 } else if (getKey()) { load(); startCam(); } else lock('這是私人頁面', '請從 Claude 給你的連結打開');
 if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
@@ -949,7 +915,7 @@ if ('serviceWorker' in navigator && location.hostname !== 'localhost' && locatio
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && state === 'idle' && !blob) location.reload(); });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-if (DEMO) window.__kd = {S, get fx(){ return fx; }, get fxOn(){ return fxOn; }, get actx(){ return actx; }, get state(){ return state; }, get blob(){ return blob; }, get recInfo(){ return {recPeak, recTalk, recUsedFx, recUsedProc, recDur}; }, get stepIdx(){ return stepIdx; }, get stepOn(){ return stepOn; }, pick(id){ S.cur = id; save(); render(); }, startCam, onRec, stopRec, setEv};
+if (DEMO) window.__kd = {S, get fx(){ return fx; }, get fxOn(){ return fxOn; }, get actx(){ return actx; }, get state(){ return state; }, get blob(){ return blob; }, get recInfo(){ return {recPeak, recTalk, recUsedFx, recUsedProc, recDur}; }, get pxps(){ return pxps; }, get holding(){ return cueHold ? cueHold.p.textContent : ''; }, pick(id){ S.cur = id; save(); render(); }, startCam, onRec, stopRec, setEv};
 })();
 </script>
 </body>
