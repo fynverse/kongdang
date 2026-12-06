@@ -115,8 +115,44 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
 #msg p{font-size:14px;line-height:1.65;color:rgba(251,246,236,.7);margin:0}
 #toast{position:absolute;left:50%;top:calc(var(--st) + 14px);transform:translate(-50%,-30px);opacity:0;transition:all .25s;padding:9px 16px;border-radius:999px;background:rgba(251,246,236,.96);color:var(--ink);font-size:14px;font-weight:800;z-index:40;white-space:nowrap;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#rot{display:none}
-@media (orientation:landscape) and (max-height:540px){#rot{display:flex;position:absolute;inset:0;z-index:50;background:var(--ink);align-items:center;justify-content:center;font-size:18px;font-weight:700}}
+/* 橫拿錄（VSL）：字放在前鏡頭那一側，眼神才對得上；按鈕放另一側 */
+#tFlip{display:none}
+body.land #tFlip{display:block}
+body.land #prompter{top:0;bottom:0;height:auto;width:46%}
+body.land.camL #prompter{left:0;right:auto;background:linear-gradient(to right,rgba(20,17,12,.88) 0%,rgba(20,17,12,.76) 68%,rgba(20,17,12,0) 100%)}
+body.land.camR #prompter{right:0;left:auto;background:linear-gradient(to left,rgba(20,17,12,.88) 0%,rgba(20,17,12,.76) 68%,rgba(20,17,12,0) 100%)}
+body.land #scroll{padding-top:22vh;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 84%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 84%,transparent 100%)}
+body.land.camL #scroll{padding-left:calc(env(safe-area-inset-left) + 14px);padding-right:34px}
+body.land.camR #scroll{padding-right:calc(env(safe-area-inset-right) + 14px);padding-left:34px}
+body.land .ln{font-size:calc(var(--fs) * .86)}
+body.land .padb{height:62vh}
+body.land #bar{top:0;bottom:0;left:auto;right:auto;flex-direction:column;justify-content:center;gap:16px;padding:0}
+body.land.camL #bar{right:calc(env(safe-area-inset-right) + 16px)}
+body.land.camR #bar{left:calc(env(safe-area-inset-left) + 16px)}
+body.land .pill{min-width:86px;height:42px;font-size:14px}
+body.land #tune{bottom:calc(var(--sb) + 10px)}
+body.land.camL #tune{left:46%;right:calc(env(safe-area-inset-right) + 118px)}
+body.land.camR #tune{right:46%;left:calc(env(safe-area-inset-left) + 118px)}
+body.land #gear{top:10px}
+body.land.camL #gear{right:calc(env(safe-area-inset-right) + 14px)}
+body.land.camR #gear{right:auto;left:calc(env(safe-area-inset-left) + 14px)}
+body.land #mic{top:10px}
+body.land.camL #mic{left:auto;right:calc(env(safe-area-inset-right) + 62px)}
+body.land.camR #mic{left:calc(env(safe-area-inset-left) + 62px)}
+body.land #timer{bottom:auto;top:12px}
+body.land.camL #timer{left:73%}
+body.land.camR #timer{left:27%}
+body.land #evp{bottom:calc(var(--sb) + 58px);width:min(40vw,340px)}
+body.land.camL #evp{left:73%}
+body.land.camR #evp{left:27%}
+body.land #nocam{bottom:14px;width:min(46vw,420px)}
+body.land.camL #nocam{left:auto;right:calc(env(safe-area-inset-right) + 124px)}
+body.land.camR #nocam{right:auto;left:calc(env(safe-area-inset-left) + 124px)}
+body.land .sheet{left:max(0px,calc(50% - 290px));right:max(0px,calc(50% - 290px));max-height:94%}
+body.land #review{flex-direction:row}
+body.land #rv{height:100%}
+body.land .panel{width:min(42vw,330px);flex:none;overflow-y:auto;border-top:0;border-left:1px solid rgba(255,255,255,.08);padding:14px calc(env(safe-area-inset-right) + 16px) calc(var(--sb) + 12px) 16px}
+.ohint{font-size:13px;color:#f3d9a6;margin-top:8px;line-height:1.55;padding:8px 10px;border-radius:10px;background:rgba(217,183,121,.14);border:1px solid rgba(217,183,121,.35)}
 </style>
 </head>
 <body>
@@ -131,6 +167,7 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
   <button class="mini" id="tSpeed" aria-label="目前速度">1.0x</button>
   <button class="mini" id="tFast" aria-label="快一點">快</button>
   <button class="mini" id="tSun" aria-label="調亮度">☀︎</button>
+  <button class="mini" id="tFlip" aria-label="字換到另一邊">⇆</button>
 </div>
 <div id="evp" class="hide"><span>暗</span><input id="evr" type="range" min="-1.5" max="1.5" step="0.1" value="0" aria-label="亮度"><span>亮</span><b id="evv">0</b><button class="z" id="evz">歸零</button></div>
 <div id="timer" class="hide">● 0:00</div>
@@ -190,7 +227,6 @@ body.recording #btnList,body.recording #btnNext,body.recording #gear,body.record
 
 <div id="msg" class="hide"><div class="ic">🔒</div><h2 id="msgT"></h2><p id="msgP"></p></div>
 <div id="toast"></div>
-<div id="rot">請把手機直拿</div>
 <video id="ns" src="nosleep.mp4" playsinline muted loop class="hide"></video>
 
 <script src="fx.js"></script>
@@ -239,13 +275,17 @@ function lock(t, p){ $('#msgT').textContent = t; $('#msgP').textContent = p; $('
 /* ---------- queue ---------- */
 function ordered(){ if (!DATA) return []; return DATA.scripts.map((s, i) => ({s, i})).sort((a, b) => (b.s.created || '').localeCompare(a.s.created || '') || a.i - b.i).map(x => x.s); }
 const inFilter = s => S.filter === 'all' || s.where === '任何地方' || (S.filter === 'out' ? /戶外/.test(s.where) : /室內/.test(s.where));
-const pending = () => ordered().filter(s => !S.done[s.id] && !S.skip[s.id]);
+const isV = s => s && s.group === 'VSL';
+const vslList = () => ordered().filter(isV).sort((a, b) => (a.order || 0) - (b.order || 0));
+const pending = () => ordered().filter(s => !isV(s) && !S.done[s.id] && !S.skip[s.id]);
 const pendingF = () => pending().filter(inFilter);
 function curScript(){
   if (!DATA || S.cur === '__free') return null;
   return ordered().find(s => s.id === S.cur) || pendingF()[0] || null;
 }
 function nextPending(){
+  const cs = ordered().find(s => s.id === S.cur);
+  if (isV(cs)) { const v = vslList().filter(s => !S.done[s.id] && s.id !== cs.id); if (v.length) return v[0]; }
   const p = pendingF(), i = p.findIndex(s => s.id === S.cur);
   const rest = p.filter(s => s.id !== S.cur);
   if (!rest.length) return null;
@@ -263,14 +303,17 @@ function render(){
   if (!s) { mode = 'free'; renderFree(meta, box); updateCounts(); return; }
   mode = 'script';
   if (S.cur !== s.id) { S.cur = s.id; save(); }
-  const p = pendingF(), idx = p.findIndex(x => x.id === s.id);
+  const p = pendingF(), idx = p.findIndex(x => x.id === s.id), V = isV(s), vl = vslList();
   const m = el('div', 'meta');
-  m.append(el('span', 'idx', idx >= 0 ? `第 ${idx + 1}／${p.length} 支　` : (S.done[s.id] ? '錄過的稿　' : '跳過的稿　')), el('span', 'ttl', s.title));
+  m.append(el('span', 'idx', V ? `介紹頁 VSL 第 ${vl.findIndex(x => x.id === s.id) + 1}／${vl.length} 段　` : idx >= 0 ? `第 ${idx + 1}／${p.length} 支　` : (S.done[s.id] ? '錄過的稿　' : '跳過的稿　')), el('span', 'ttl', s.title));
   const chips = el('div', 'chips');
-  [s.pillar, s.where, s.seconds ? `約 ${s.seconds} 秒` : '', s.keyword ? `留言「${s.keyword}」` : '留言互動'].forEach(t => { if (t) chips.append(el('span', 'chip', t)); });
+  (V ? [s.orient === 'landscape' ? '📱 橫拿錄' : '📱 直拿錄', s.where, s.seconds ? `約 ${s.seconds} 秒` : '', S.done[s.id] ? '✓ 錄過了' : '']
+     : [s.pillar, s.where, s.seconds ? `約 ${s.seconds} 秒` : '', s.keyword ? `留言「${s.keyword}」` : '留言互動']).forEach(t => { if (t) chips.append(el('span', 'chip', t)); });
   meta.append(m, chips);
   if (s.hint) meta.append(el('div', 'hint', '📍 ' + s.hint));
-  const sk = el('button', 'skiplink', '這支不想錄？'); sk.onclick = () => openSheet('#shSkip'); meta.append(sk);
+  if (s.orient === 'landscape' && !land) meta.append(el('div', 'ohint', '這支要橫拿錄：從右上角往下滑開控制中心，關掉「直向鎖定」，再把手機轉橫，字會自己跑到前鏡頭那一側'));
+  if (s.orient === 'portrait' && land) meta.append(el('div', 'ohint', '這支要直拿錄，把手機轉直'));
+  if (!V) { const sk = el('button', 'skiplink', '這支不想錄？'); sk.onclick = () => openSheet('#shSkip'); meta.append(sk); }
   s.lines.forEach(l => box.append(el('p', /^【/.test(l) ? 'cue' : 'ln', l)));
   if (s.alts && s.alts.length) {
     box.append(el('p', 'cue', '【時間夠的話，下面兩個開場各講一次，剪片時挑】'));
@@ -329,6 +372,28 @@ sc.addEventListener('mousedown', e => { if (Date.now() - lastTouch < 900) return
 sc.addEventListener('mouseup', e => { if (!md || Date.now() - lastTouch < 900) return; if (Math.abs(e.clientY - md.y) < 6 && performance.now() - md.t < 320 && running && !e.target.closest('button')) togglePause(); md = null; });
 sc.addEventListener('scroll', () => { if (!running || touching || performance.now() < holdUntil) pos = sc.scrollTop; }, {passive:true});
 sc.addEventListener('wheel', () => { holdUntil = performance.now() + 700; }, {passive:true});
+
+/* ---------- 直拿／橫拿 ---------- */
+let land = false;
+const probe = el('div'); probe.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.append(probe);
+// 開錄時第一句要在看得清楚的地方：直拿在上面淡出區下面，橫拿在高度三成（靠近前鏡頭的高度）
+function readY(){ return land ? Math.round(sc.clientHeight * .3) : probe.offsetHeight + 42; }
+function orient(){
+  const L = innerWidth > innerHeight;
+  // iPhone：90 是逆時針轉（前鏡頭在左邊），-90 是順時針轉（前鏡頭在右邊）
+  let o = typeof window.orientation === 'number' ? window.orientation : (screen.orientation && typeof screen.orientation.angle === 'number' ? (screen.orientation.angle === 270 ? -90 : screen.orientation.angle) : 90);
+  let left = o !== -90; if (S.flip) left = !left;
+  const changed = L !== land;
+  land = L;
+  document.body.classList.toggle('land', L);
+  document.body.classList.toggle('camL', L && left);
+  document.body.classList.toggle('camR', L && !left);
+  layoutFx();
+  if (changed && state === 'idle' && DATA) render();
+  else if (running) calcSpeed();
+}
+addEventListener('resize', () => orient());
+addEventListener('orientationchange', () => setTimeout(orient, 60));
 
 /* ---------- prefs ---------- */
 const SKIN_T = ['關', '自然', '加強'], LIPS_T = ['關', '裸色', '明顯'];
@@ -611,7 +676,7 @@ async function onRec(){
   if (!stream) { await startCam(); if (!stream) return; }
   if (actx && actx.state !== 'running') actx.resume().catch(() => {});
   showEv(false);
-  const target = Math.max(0, $('#text').offsetTop - 8); sc.scrollTop = target; pos = target;
+  const target = Math.max(0, $('#text').offsetTop - readY()); sc.scrollTop = target; pos = target;
   if (+S.count) {
     state = 'counting'; document.body.classList.add('counting');
     for (const n of [3, 2, 1]) { $('#count').textContent = n; $('#count').classList.remove('hide'); await sleep(850); if (state !== 'counting') return; }
@@ -708,7 +773,7 @@ function item(s, n, cls, restorable){
   const b = el('button', 'item' + (cls ? ' ' + cls : '') + (s.id === S.cur ? ' cur' : ''));
   b.append(el('span', 'n', n));
   const body = el('div', 'b'); body.append(el('div', 't', s.title));
-  body.append(el('div', 's', [s.pillar, s.where, s.seconds ? `約 ${s.seconds} 秒` : '', s.keyword ? `「${s.keyword}」` : ''].filter(Boolean).join('・')));
+  body.append(el('div', 's', [isV(s) ? (s.orient === 'landscape' ? '橫拿錄' : '直拿錄') : s.pillar, s.where, s.seconds ? `約 ${s.seconds} 秒` : '', s.keyword ? `「${s.keyword}」` : ''].filter(Boolean).join('・')));
   b.append(body);
   b.onclick = () => { S.cur = s.id; save(); closeSheets(); render(); };
   if (restorable) { const r = el('span', 'restore', '放回待錄'); r.onclick = e => { e.stopPropagation(); delete S.done[s.id]; delete S.skip[s.id]; save(); renderList(); updateCounts(); if (state === 'idle') render(); }; b.append(r); }
@@ -721,15 +786,21 @@ function renderList(){
   $('#listTitle').textContent = `待錄 ${pend.length} 支`;
   $('#listSub').textContent = fmtUpdated();
   $$('.f').forEach(f => f.classList.toggle('on', f.dataset.f === S.filter));
+  const vl = vslList();
+  if (vl.length) {
+    body.append(el('div', 'sec', `介紹頁 VSL ${vl.length} 段，點一段開始錄`));
+    vl.forEach((s, i) => body.append(item(s, S.done[s.id] ? '✓' : i + 1, S.done[s.id] ? 'dim' : '', !!S.done[s.id])));
+    body.append(el('div', 'sec', `每天的口播 ${pend.length} 支`));
+  }
   pf.forEach((s, i) => body.append(item(s, i + 1)));
   if (!pf.length) body.append(el('div', 'empty', pend.length ? '這個地點的稿錄完了，換「全部」看看' : '稿都錄完了，明天早上會補新的。下面可以用沒稿模式錄'));
   const other = pend.filter(s => !inFilter(s));
   if (other.length) { body.append(el('div', 'sec', `別的地點 ${other.length} 支`)); other.forEach(s => body.append(item(s, '·', 'dim'))); }
   const fr = el('button', 'btn ghost', '沒稿也能錄：給我一個題目'); fr.style.marginTop = '16px';
   fr.onclick = () => { S.cur = '__free'; save(); closeSheets(); render(); }; body.append(fr);
-  const done = all.filter(s => S.done[s.id]).sort((a, b) => S.done[b.id] - S.done[a.id]);
+  const done = all.filter(s => S.done[s.id] && !isV(s)).sort((a, b) => S.done[b.id] - S.done[a.id]);
   if (done.length) { body.append(el('div', 'sec', `已錄 ${done.length} 支`)); done.forEach(s => body.append(item(s, '✓', 'dim', true))); }
-  const sk = all.filter(s => S.skip[s.id] && !S.done[s.id]);
+  const sk = all.filter(s => S.skip[s.id] && !S.done[s.id] && !isV(s));
   if (sk.length) { body.append(el('div', 'sec', `跳過 ${sk.length} 支`)); sk.forEach(s => body.append(item(s, '–', 'dim', true))); }
 }
 function paintSet(){ $('#setSub').textContent = fmtUpdated(); applyPrefs(); if (!DEMO) refreshMics(); }
@@ -771,6 +842,7 @@ $('#tSpeed').onclick = () => setSpeed(1);
 $('#tSun').onclick = () => showEv($('#evp').classList.contains('hide'));
 $('#evr').addEventListener('input', e => setEv(+e.target.value));
 $('#evz').onclick = () => setEv(0);
+$('#tFlip').onclick = () => { S.flip = !S.flip; save(); orient(); toast('字換到另一邊了'); };
 $('#spDown').onclick = () => setSpeed(S.speed - .1);
 $('#spUp').onclick = () => setSpeed(S.speed + .1);
 $('#fsDown').onclick = () => setFs(S.fs - 2);
@@ -787,7 +859,7 @@ $('#bSave').onclick = saveClip;
 $('#bNext').onclick = () => { closeReview(); goNext(); };
 $('#bRetake').onclick = () => { closeReview(); resetScroll(); };
 // iPhone 的聲音要碰一下螢幕才會開始處理
-const unlock = () => { if (actx && actx.state !== 'running') actx.resume().catch(() => {}); if (window.__demoAC) { window.__demoAC.resume().catch(() => {}); if (window.__demoAu) window.__demoAu.play().catch(() => {}); } };
+const unlock = () => { if (actx && actx.state !== 'running') actx.resume().catch(() => {}); if (stream && $('#cam').paused) $('#cam').play().catch(() => {}); if (window.__demoAC) { window.__demoAC.resume().catch(() => {}); if (window.__demoAu) window.__demoAu.play().catch(() => {}); } };
 document.addEventListener('touchend', unlock, {passive:true});
 document.addEventListener('click', unlock);
 addEventListener('resize', layoutFx);
@@ -796,10 +868,10 @@ document.addEventListener('visibilitychange', () => {
   else { if (fxSlow && fx) { fxSlow = 0; fx.setScale(1); } if ((getKey() || DEMO) && state !== 'review') { startCam(); if (getKey() && Date.now() - lastLoad > 20 * 60 * 1000) load(); } }
 });
 
-applyPrefs(); paintPause();
+applyPrefs(); paintPause(); orient();
 if (DEMO && !getKey()) {
   // 測試模式：沒有鑰匙也能開，用一支示範稿
-  DATA = {updated:new Date().toISOString(), prompts:['你現在在哪？'], scripts:[{id:'demo1', created:'2026-12-06', title:'示範稿', pillar:'系統', where:'任何地方', keyword:'剪片', seconds:60, hint:'測試用', lines:['如果你一週只有 1 小時做內容，就做這件事','方法 3 步，1 分鐘講完','第一步，先打開你的私訊','第二步，抄下 3 句客人講過的話','第三步，把這 3 句變成 3 支影片的第一句'], alts:[]}]};
+  DATA = {updated:new Date().toISOString(), prompts:['你現在在哪？'], scripts:[{id:'demo1', created:'2026-12-06', title:'示範稿', pillar:'系統', where:'任何地方', keyword:'剪片', seconds:60, hint:'測試用', lines:['如果你一週只有 1 小時做內容，就做這件事','方法 3 步，1 分鐘講完','第一步，先打開你的私訊','第二步，抄下 3 句客人講過的話','第三步，把這 3 句變成 3 支影片的第一句'], alts:[]}, {id:'demoV1', created:'2026-12-06', title:'VSL 示範：橫拿錄', pillar:'介紹頁 VSL', group:'VSL', order:1, orient:'landscape', where:'戶外更好', keyword:'', seconds:30, hint:'測試用', lines:['【開場 1】','已經在賣課、當教練顧問的你','給我 3 分鐘','我打開遊牧一家給你看','你的影片，怎麼交給 Claude 剪','你只要出現，把你想分享的話講出來','【我是誰】','我是 Fyn','180 天，IG 成長突破 10 萬粉'], alts:[]}, {id:'demoV2', created:'2026-12-06', title:'VSL 示範：直拿版', pillar:'介紹頁 VSL', group:'VSL', order:2, orient:'portrait', where:'戶外更好', keyword:'', seconds:20, hint:'測試用', lines:['【開場 1】','已經在賣課、當教練顧問的你','給我 3 分鐘'], alts:[]}]};
   render(); startCam();
 } else if (getKey()) { load(); startCam(); } else lock('這是私人頁面', '請從 Claude 給你的連結打開');
 if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {

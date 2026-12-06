@@ -206,7 +206,8 @@ function create(opts){
   let T0 = tex(gl), Mtex = tex(gl), H1, H2, H3, Q1, Q2, Q3, M1, MB;
   let vfc = 0, raf = 0, frames = 0, vidFrames = 0, lastPF = 0, fpsT = 0, slowSince = 0, lastRender = 0, useRAF = !video.requestVideoFrameCallback, wd = 0;
   let worker = null, detBusy = false, detId = 0, lastDet = 0, detCanvas = null, detCtx = null;
-  let pts = null, lmAt = 0, maskDirty = false, fade = 0, fadeT = 0, yaw = 1, multi = false, mkFade = 1;
+  let pts = null, lmAt = 0, maskDirty = false, fade = 0, fadeT = 0, yaw = 1, multi = false, mkFade = 1, roi = null, roiMiss = 0, search = 0;
+  const crops = new Map();
   const filt = [];
   const shp = {UA:[0,0,1,1], UB:[0,0,1,1], BA:[0,0,1,1], BB:[0,0,1,1], FA:[0,0,0,0], FB:[0,0,0,0], FR:1, rot:[1,0], refA:[.3,.5], refB:[.7,.5], eyes:[0,0,1,1]};
   const mcan = document.createElement('canvas'), mctx = mcan.getContext('2d');
@@ -222,7 +223,7 @@ function create(opts){
     H1 = target(gl, w2, h2); H2 = target(gl, w2, h2); H3 = target(gl, w2, h2);
     Q1 = target(gl, w4, h4); Q2 = target(gl, w4, h4); Q3 = target(gl, w4, h4);
     M1 = target(gl, w4, h4); MB = target(gl, w4, h4);
-    mcan.width = w4; mcan.height = h4; maskDirty = true; pts = null; filt.length = 0;
+    mcan.width = w4; mcan.height = h4; maskDirty = true; pts = null; filt.length = 0; roi = null; fx.face = false;
     // 遮罩先清空
     gl.bindFramebuffer(gl.FRAMEBUFFER, MB.f); gl.viewport(0, 0, w4, h4); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     onStatus('size');
@@ -260,16 +261,33 @@ function create(opts){
   function onWorker(e){
     const d = e.data; if (d.type !== 'lm') return;
     detBusy = false; if (d.ms) fx.detMs = fx.detMs * .8 + d.ms * .2;
-    if (d.skipped) return;
+    const cr = crops.get(d.id); crops.delete(d.id);
+    if (d.skipped || !cr) return;
     const now = performance.now();
-    if (!d.pts) { if (now - lmAt > 350) fx.face = false; return; }
+    if (!d.pts) {
+      // 框裡連續 3 次沒臉，就回去整個畫面找
+      if (cr.roi && ++roiMiss >= 3) { roi = null; roiMiss = 0; }
+      if (now - lmAt > 350) fx.face = false;
+      return;
+    }
+    roiMiss = 0;
     const n = d.pts.length / 2;
+    if (cr.vw !== video.videoWidth || cr.vh !== video.videoHeight) return; // 剛轉向，這次的點不算
+    const kx = fx.W / cr.vw, ky = fx.H / cr.vh;
     if (!pts || pts.length !== d.pts.length) { pts = new Float32Array(d.pts.length); filt.length = 0; }
     if (!fx.face) filt.length = 0; // 臉剛出現：不要從舊位置滑過來
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (let i = 0; i < n * 2; i++) {
       if (!filt[i]) filt[i] = new OneEuro(1.6, .012);
-      const v = d.pts[i] * (i % 2 ? fx.H : fx.W);
-      pts[i] = filt[i].f(v, now);
+      const vpx = i % 2 ? cr.cy + d.pts[i] * cr.ch : cr.cx + d.pts[i] * cr.cw; // 影片像素
+      if (i % 2) { if (vpx < y0) y0 = vpx; if (vpx > y1) y1 = vpx; } else { if (vpx < x0) x0 = vpx; if (vpx > x1) x1 = vpx; }
+      pts[i] = filt[i].f(vpx * (i % 2 ? ky : kx), now);
+    }
+    // 下一次只框臉附近（臉的 2.4 倍），人站遠、臉很小也看得清楚；臉移動夠多才搬框，框不要一直跳
+    const fcx = (x0 + x1) / 2, fcy = (y0 + y1) / 2, fs = Math.max(x1 - x0, y1 - y0) * 2.4;
+    if (!roi) roi = {x:fcx, y:fcy, s:fs};
+    else if (Math.abs(fcx - roi.x) > roi.s * .12 || Math.abs(fcy - roi.y) > roi.s * .12 || Math.abs(fs - roi.s) > roi.s * .2) {
+      roi = {x:roi.x + (fcx - roi.x) * .7, y:roi.y + (fcy - roi.y) * .7, s:roi.s + (fs - roi.s) * .7};
     }
     fx.face = true; lmAt = now; maskDirty = true; multi = (d.n || 1) > 1;
   }
@@ -278,12 +296,26 @@ function create(opts){
     const gap = opts.isRecording && opts.isRecording() ? 30 : 55;
     if (now - lastDet < gap) return;
     const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
-    const dw = 384, dh = Math.round(dw * vh / vw);
+    // 要看的範圍（影片像素）：有臉就框臉附近；沒臉就輪流看整個畫面、中間、中間偏上、左上、右上
+    const m = Math.min(vw, vh), cl = (v, a, b) => Math.min(b, Math.max(a, v));
+    let cx, cy, cw, ch, isRoi = false;
+    if (roi) {
+      const sz = cl(roi.s, Math.min(220, m), m); cw = ch = sz;
+      cx = cl(roi.x - sz / 2, 0, vw - sz); cy = cl(roi.y - sz / 2, 0, vh - sz); isRoi = true;
+    } else {
+      const k = search++ % 5, q = Math.round(m * .6);
+      if (k === 0) { cx = 0; cy = 0; cw = vw; ch = vh; }
+      else if (k === 1) { cw = ch = m; cx = (vw - m) / 2; cy = (vh - m) / 2; }
+      else { cw = ch = q; cy = cl(vh * .4 - q / 2, 0, vh - q); cx = k === 2 ? (vw - q) / 2 : k === 3 ? cl(vw * .3 - q / 2, 0, vw - q) : cl(vw * .7 - q / 2, 0, vw - q); }
+    }
+    const ds = 384 / Math.max(cw, ch), dw = Math.max(8, Math.round(cw * ds)), dh = Math.max(8, Math.round(ch * ds));
     if (!detCanvas) { detCanvas = document.createElement('canvas'); detCtx = detCanvas.getContext('2d', {alpha:false}); }
     if (detCanvas.width !== dw || detCanvas.height !== dh) { detCanvas.width = dw; detCanvas.height = dh; }
-    detCtx.drawImage(video, 0, 0, dw, dh);
+    detCtx.drawImage(video, cx, cy, cw, ch, 0, 0, dw, dh);
     detBusy = true; lastDet = now; const id = ++detId;
-    createImageBitmap(detCanvas).then(bmp => { worker.postMessage({type:'frame', bmp, t:now, id}, [bmp]); }).catch(() => { detBusy = false; });
+    crops.set(id, {cx, cy, cw, ch, vw, vh, roi:isRoi});
+    if (crops.size > 20) crops.delete(crops.keys().next().value);
+    createImageBitmap(detCanvas).then(bmp => { worker.postMessage({type:'frame', bmp, t:now, id}, [bmp]); }).catch(() => { detBusy = false; crops.delete(id); });
   }
 
   /* ----- 由臉上的點算出遮罩和形狀 ----- */
@@ -372,7 +404,7 @@ function create(opts){
         maskDirty = false;
       }
       pass(P.copy, H1, u => bind(0, T0, u.s));
-      const st = Math.min(2, Math.max(.8, (fx.faceW || 110) / 70));
+      const st = Math.min(2, Math.max(.5, (fx.faceW || 110) / 70));
       if (p.skin > 0) {
         pass(P.bilat, H2, u => { bind(0, H1.t, u.s); gl.uniform2f(u.d, st / H1.w, 0); gl.uniform1f(u.sr, .055); });
         pass(P.bilat, H3, u => { bind(0, H2.t, u.s); gl.uniform2f(u.d, 0, st / H1.h); gl.uniform1f(u.sr, .055); });
@@ -436,13 +468,13 @@ function create(opts){
     clearInterval(wd);
     wd = setInterval(() => { if (fx.running && !useRAF && !video.paused && video.readyState >= 2 && performance.now() - lastRender > 800) { useRAF = true; schedule(); } }, 500);
   };
-  fx.stop = () => { fx.running = false; clearInterval(wd); if (vfc && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(vfc); cancelAnimationFrame(raf); fx.face = false; pts = null; filt.length = 0; fade = 0; frames = 0; vidFrames = 0; lastPF = 0; fpsT = 0; slowSince = 0; };
+  fx.stop = () => { fx.running = false; clearInterval(wd); if (vfc && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(vfc); cancelAnimationFrame(raf); fx.face = false; pts = null; filt.length = 0; fade = 0; roi = null; crops.clear(); frames = 0; vidFrames = 0; lastPF = 0; fpsT = 0; slowSince = 0; };
   fx.setScale = s => { fx.scale = s; fx.W = 0; };
   fx.stream = fps => { if (!fx._st || fx._st.getVideoTracks()[0].readyState === 'ended') fx._st = canvas.captureStream(fps || 30); return fx._st; };
   fx.preload = loadFace;
   fx.destroy = () => { fx.stop(); if (worker) worker.terminate(); worker = null; };
   fx.renderOnce = () => { try { render(performance.now()); } catch (e) {} };
-  fx._debug = () => ({pts, shp, fade, yaw, W:fx.W, H:fx.H, fps:fx.fps, detMs:fx.detMs, face:fx.face, mask:mcan});
+  fx._debug = () => ({pts, shp, fade, yaw, roi, search, W:fx.W, H:fx.H, fps:fx.fps, detMs:fx.detMs, face:fx.face, mask:mcan});
   return fx;
 }
 
